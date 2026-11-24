@@ -15,6 +15,7 @@ export default {
     getStarted: 'Get Started',
     goToDashboard: 'Go to Dashboard',
     badge: 'Open source · Subscription to API · Account pool',
+    skipToContent: 'Skip to content',
     heroLine1: 'One key,',
     heroLine2: 'every AI model',
     heroSecondary: 'See how it works',
@@ -113,6 +114,7 @@ export default {
     // Comparison section
     comparison: {
       title: 'Why Choose Us?',
+      subtitle: 'Compared with official plans and other relays.',
       headers: {
         feature: 'Comparison',
         official: 'Official Subscriptions',

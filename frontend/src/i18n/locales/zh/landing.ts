@@ -15,6 +15,7 @@ export default {
     getStarted: '立即开始',
     goToDashboard: '进入控制台',
     badge: '开源 · 订阅转 API · 多账号池',
+    skipToContent: '跳到主要内容',
     heroLine1: '一个密钥，',
     heroLine2: '畅用所有 AI 模型',
     heroSecondary: '看看怎么接入',
@@ -113,6 +114,7 @@ export default {
     // 优势对比
     comparison: {
       title: '为什么选择我们？',
+      subtitle: '和官方订阅、以及常见中转站放在一起比较。',
       headers: {
         feature: '对比项',
         official: '官方订阅',

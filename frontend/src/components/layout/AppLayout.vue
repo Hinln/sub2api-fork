@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-dark-950">
+  <div class="min-h-screen bg-[#fafaf8] dark:bg-dark-950">
     <!-- Background Decoration -->
     <div class="pointer-events-none fixed inset-0 bg-mesh-gradient"></div>
 
@@ -39,7 +39,10 @@ const isAdmin = computed(() => authStore.user?.role === 'admin')
 
 const { replayTour } = useOnboardingTour({
   storageKey: isAdmin.value ? 'admin_guide' : 'user_guide',
-  autoStart: true
+  // The guided tour is 20+ interactive steps; auto-starting it covers the whole
+  // console on first visit. Keep it available on demand instead (user menu →
+  // 重新观看引导), so the dashboard is never blocked.
+  autoStart: false
 })
 
 const onboardingStore = useOnboardingStore()

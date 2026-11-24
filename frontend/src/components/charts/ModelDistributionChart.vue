@@ -340,18 +340,18 @@ const distributionColspan = computed(() => showAccountCost.value ? 6 : 5)
 const activeView = ref<'model_distribution' | 'spending_ranking'>('model_distribution')
 
 const chartColors = [
-  '#3b82f6',
-  '#10b981',
-  '#f59e0b',
-  '#ef4444',
-  '#8b5cf6',
-  '#ec4899',
-  '#14b8a6',
-  '#f97316',
+  '#365cf5',
   '#6366f1',
-  '#84cc16',
-  '#06b6d4',
-  '#a855f7'
+  '#0ea5e9',
+  '#14b8a6',
+  '#8b5cf6',
+  '#94a3b8',
+  '#64748b',
+  '#7c3aed',
+  '#22d3ee',
+  '#a5b4fc',
+  '#475569',
+  '#cbd5e1'
 ]
 
 const displayModelStats = computed(() => {

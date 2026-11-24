@@ -759,3 +759,14 @@ func (h *DashboardHandler) GetUserBreakdown(c *gin.Context) {
 		"end_date":   endTime.Add(-24 * time.Hour).Format("2006-01-02"),
 	})
 }
+
+// AccountPool handles GET /api/v1/account-pool: a privacy-safe, aggregate-only
+// view of the account pool for signed-in users.
+func (h *DashboardHandler) AccountPool(c *gin.Context) {
+	summary, err := h.dashboardService.GetAccountPool(c.Request.Context())
+	if err != nil {
+		response.Error(c, 500, "Failed to get account pool")
+		return
+	}
+	response.Success(c, summary)
+}

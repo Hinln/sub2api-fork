@@ -161,5 +161,12 @@ func RegisterUserRoutes(
 			monitorV2.GET("/errors", h.ChannelMonitorV2.Errors)
 			monitorV2.GET("/users", h.ChannelMonitorV2.Users)
 		}
+
+		// 号池公开：只返回按平台聚合的计数，不含任何账号明细
+		accountPool := authenticated.Group("/account-pool")
+		accountPool.Use(panelRateLimiter.Heavy())
+		{
+			accountPool.GET("", h.Admin.Dashboard.AccountPool)
+		}
 	}
 }

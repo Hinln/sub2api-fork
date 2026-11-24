@@ -626,3 +626,43 @@ func (r *usageLogRepository) GetAPIKeyDashboardStats(ctx context.Context, apiKey
 
 	return stats, nil
 }
+
+// GetAccountPoolStats returns privacy-safe per-(platform,type) account counts for
+// the public account-pool page. Only aggregates leave this function: no account
+// ids, names, credentials, proxies, groups or subscription data.
+func (r *usageLogRepository) GetAccountPoolStats(ctx context.Context) ([]usagestats.AccountPoolStat, error) {
+	now := time.Now()
+	const query = `
+		SELECT
+			platform,
+			type,
+			COUNT(*) AS total,
+			COUNT(CASE WHEN status = $1 AND schedulable = true
+				AND (rate_limit_reset_at IS NULL OR rate_limit_reset_at <= $2)
+				AND (overload_until IS NULL OR overload_until <= $2)
+				AND (temp_unschedulable_until IS NULL OR temp_unschedulable_until <= $2) THEN 1 END) AS available,
+			COUNT(CASE WHEN rate_limit_reset_at IS NOT NULL AND rate_limit_reset_at > $2 THEN 1 END) AS rate_limited,
+			COUNT(CASE WHEN status = $3 THEN 1 END) AS errored,
+			COUNT(CASE WHEN schedulable = false THEN 1 END) AS paused,
+			COALESCE(SUM(concurrency), 0) AS concurrency
+		FROM accounts
+		WHERE deleted_at IS NULL
+		GROUP BY platform, type
+		ORDER BY platform ASC, type ASC`
+
+	rows, err := r.sql.QueryContext(ctx, query, service.StatusActive, now, service.StatusError)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var out []usagestats.AccountPoolStat
+	for rows.Next() {
+		var stat usagestats.AccountPoolStat
+		if err := rows.Scan(&stat.Platform, &stat.Type, &stat.Total, &stat.Available, &stat.RateLimited, &stat.Errored, &stat.Paused, &stat.Concurrency); err != nil {
+			return nil, err
+		}
+		out = append(out, stat)
+	}
+	return out, rows.Err()
+}

@@ -206,9 +206,12 @@ export default {
     paymentConfig: '支付配置',
     paymentPlans: '订阅套餐',
     channelManagement: '渠道管理',
+    usersAndBilling: '用户与计费',
+    systemAndSecurity: '系统与安全',
     channelPricing: '渠道定价',
     channelMonitor: '渠道监控',
     channelStatus: '渠道状态',
+    accountPool: '号池公开',
     riskControl: '风控中心',
     securityAudit: '安全审计',
     contentModeration: '内容审计',
@@ -454,6 +457,35 @@ export default {
     verifyFailed: '验证失败，请重试',
     notEnabled: '此操作需要开启二次验证，请先在个人资料中启用 TOTP。',
     adminApiKeyForbidden: '管理 API Key 无法执行此操作，请使用已通过二次验证的管理员会话。'
+  },
+
+  // 号池公开
+  accountPool: {
+    title: '号池公开',
+    subtitle: '站点当前账号池的聚合状态，每 30 秒自动刷新',
+    updatedAt: '更新于 {time}',
+    refresh: '刷新',
+    total: '账号总数',
+    available: '可用',
+    rateLimited: '限流中',
+    overloaded: '过载中',
+    errored: '异常',
+    paused: '已暂停',
+    availableRate: '可用率',
+    platform: '平台',
+    capacity: '总并发额度',
+    concurrency: '并发',
+    oauthPool: 'OAuth 账号池',
+    apikeyPool: 'API 账号池',
+    typeOauth: 'OAuth',
+    typeApikey: 'API',
+    noAccounts: '暂无',
+    healthOk: '池子健康',
+    healthWarn: '部分受限',
+    healthBad: '容量紧张',
+    empty: '暂时没有可公开的账号池数据',
+    privacy: '仅展示按平台聚合的计数，不含账号名称、凭据、分组、订阅等任何明细。',
+    loadFailed: '加载号池数据失败'
   },
 
   // Dashboard

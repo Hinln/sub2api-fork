@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"sync/atomic"
 	"time"
 
@@ -430,4 +431,77 @@ func (s *DashboardService) GetBatchAPIKeyUsageStats(ctx context.Context, apiKeyI
 		return nil, fmt.Errorf("get batch api key usage stats: %w", err)
 	}
 	return stats, nil
+}
+
+// GetAccountPool returns a privacy-safe account pool summary for end users.
+// The payload is intentionally aggregate-only so it can be shown publicly, and
+// it separates OAuth pools from API-key pools per platform.
+func (s *DashboardService) GetAccountPool(ctx context.Context) (*usagestats.AccountPoolSummary, error) {
+	type accountPoolRepo interface {
+		GetAccountPoolStats(context.Context) ([]usagestats.AccountPoolStat, error)
+	}
+	repo, ok := s.usageRepo.(accountPoolRepo)
+	if !ok {
+		return nil, fmt.Errorf("account pool stats unavailable")
+	}
+	stats, err := repo.GetAccountPoolStats(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("get account pool stats: %w", err)
+	}
+
+	summary := &usagestats.AccountPoolSummary{GeneratedAt: time.Now()}
+	summary.Totals.Platform = "all"
+
+	add := func(dst *usagestats.AccountPoolStat, src usagestats.AccountPoolStat) {
+		dst.Total += src.Total
+		dst.Available += src.Available
+		dst.RateLimited += src.RateLimited
+		dst.Errored += src.Errored
+		dst.Paused += src.Paused
+		dst.Concurrency += src.Concurrency
+	}
+
+	platformIndex := make(map[string]int)
+	typeIndex := make(map[string]int)
+
+	for _, st := range stats {
+		add(&summary.Totals, st)
+
+		idx, seen := platformIndex[st.Platform]
+		if !seen {
+			summary.Platforms = append(summary.Platforms, usagestats.AccountPoolPlatform{Platform: st.Platform})
+			idx = len(summary.Platforms) - 1
+			platformIndex[st.Platform] = idx
+		}
+		platform := &summary.Platforms[idx]
+		platform.Total += st.Total
+		platform.Available += st.Available
+		platform.RateLimited += st.RateLimited
+		platform.Errored += st.Errored
+		platform.Paused += st.Paused
+		platform.Concurrency += st.Concurrency
+		platform.Types = append(platform.Types, st)
+
+		tidx, tseen := typeIndex[st.Type]
+		if !tseen {
+			summary.Types = append(summary.Types, usagestats.AccountPoolStat{Type: st.Type})
+			tidx = len(summary.Types) - 1
+			typeIndex[st.Type] = tidx
+		}
+		add(&summary.Types[tidx], st)
+	}
+
+	sort.SliceStable(summary.Platforms, func(i, j int) bool {
+		return summary.Platforms[i].Total > summary.Platforms[j].Total
+	})
+	sort.SliceStable(summary.Types, func(i, j int) bool {
+		return summary.Types[i].Type < summary.Types[j].Type
+	})
+	for i := range summary.Platforms {
+		sort.SliceStable(summary.Platforms[i].Types, func(a, b int) bool {
+			return summary.Platforms[i].Types[a].Type < summary.Platforms[i].Types[b].Type
+		})
+	}
+
+	return summary, nil
 }

@@ -14,6 +14,59 @@ export default {
     login: '登录',
     getStarted: '立即开始',
     goToDashboard: '进入控制台',
+    badge: '开源 · 订阅转 API · 多账号池',
+    heroLine1: '一个密钥，',
+    heroLine2: '畅用所有 AI 模型',
+    heroSecondary: '看看怎么接入',
+    featuresTitle: '把多个订阅，收成一个接口',
+    featuresSubtitle: '账号池、协议兼容与计费都收在网关这一层，客户端和业务代码保持原样。',
+    nav: {
+      features: '功能',
+      integrate: '接入',
+      compare: '对比',
+      models: '模型',
+      faq: '常见问题'
+    },
+    bench: {
+      title: '你的第一次调用',
+      tabCurl: 'cURL',
+      tabPython: 'Python',
+      copy: '复制代码',
+      copied: '已复制',
+      caption: '把 base_url 指向本站，其余请求格式保持不变。',
+      status: '200 OK',
+      latency: '1.24s'
+    },
+    compat: {
+      label: '融入你熟悉的开发方式',
+      note: 'Anthropic / OpenAI 双协议兼容'
+    },
+    steps: {
+      title: '三步，接上第一个模型',
+      subtitle: '不用管理多个订阅，也不用重写业务代码。',
+      oneTitle: '注册并登录',
+      oneDesc: '邮箱或第三方账号登录，几秒即可完成。',
+      twoTitle: '创建 API Key',
+      twoDesc: '在控制台为每个项目单独创建密钥，支持限额与随时吊销。',
+      threeTitle: '替换 base_url',
+      threeDesc: '把请求地址改成下面的端点，其他参数保持不变。',
+      endpoint: 'API 端点',
+      copy: '复制',
+      copied: '已复制',
+      endpointNote: '密钥可用 x-api-key（Anthropic）或 Authorization: Bearer（OpenAI）传递。'
+    },
+    faq: {
+      title: '常见问题',
+      subtitle: '还有疑问？登录后在控制台提交工单，或直接联系我们。',
+      q1: '和官方订阅有什么区别？',
+      a1: '协议和客户端完全一致，只是把多个上游订阅收敛成一个入口。你仍然用 Claude Code、Cursor 或官方 SDK，只是 base_url 换成了本站。',
+      q2: '支持哪些客户端和框架？',
+      a2: '凡是支持自定义 base_url 的工具都可以：Claude Code、Cursor、Cline、Cherry Studio、Chatbox，以及 OpenAI / Anthropic 官方 SDK、LangChain 等。',
+      q3: '会记录我的对话内容吗？',
+      a3: '网关只保留调用元数据（模型、token 数、耗时与状态），用于计费和排障，不存储对话正文；保留策略可在后台配置。',
+      q4: '费用怎么计算？',
+      a4: '按实际用量计费，每次调用都会记录输入与输出 token 及对应费用；控制台可查看明细并设置配额上限。'
+    },
     // 新增：面向用户的价值主张
     heroSubtitle: '一个密钥，畅用多个 AI 模型',
     heroDescription: '无需管理多个订阅账号，一站式接入 Claude、GPT、Gemini 等主流 AI 服务',

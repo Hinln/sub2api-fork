@@ -14,6 +14,59 @@ export default {
     login: 'Login',
     getStarted: 'Get Started',
     goToDashboard: 'Go to Dashboard',
+    badge: 'Open source · Subscription to API · Account pool',
+    heroLine1: 'One key,',
+    heroLine2: 'every AI model',
+    heroSecondary: 'See how it works',
+    featuresTitle: 'Many subscriptions, one endpoint',
+    featuresSubtitle: 'Account pools, protocol compatibility and billing live in the gateway. Your clients and your code stay as they are.',
+    nav: {
+      features: 'Features',
+      integrate: 'Integrate',
+      compare: 'Compare',
+      models: 'Models',
+      faq: 'FAQ'
+    },
+    bench: {
+      title: 'Your first request',
+      tabCurl: 'cURL',
+      tabPython: 'Python',
+      copy: 'Copy code',
+      copied: 'Copied',
+      caption: 'Point base_url here and keep every other parameter unchanged.',
+      status: '200 OK',
+      latency: '1.24s'
+    },
+    compat: {
+      label: 'Works with the tools you already use',
+      note: 'Anthropic and OpenAI protocols'
+    },
+    steps: {
+      title: 'Three steps to your first model',
+      subtitle: 'No extra subscriptions to manage, no application code to rewrite.',
+      oneTitle: 'Sign up and sign in',
+      oneDesc: 'Email or a third-party account gets you in within seconds.',
+      twoTitle: 'Create an API key',
+      twoDesc: 'One key per project, with spend limits and instant revocation.',
+      threeTitle: 'Swap the base_url',
+      threeDesc: 'Point requests at the endpoint below and leave the rest untouched.',
+      endpoint: 'API endpoint',
+      copy: 'Copy',
+      copied: 'Copied',
+      endpointNote: 'Send the key as x-api-key (Anthropic) or Authorization: Bearer (OpenAI).'
+    },
+    faq: {
+      title: 'Frequently asked questions',
+      subtitle: 'Still curious? Open a ticket from the console or just email us.',
+      q1: 'How is this different from an official subscription?',
+      a1: 'The protocol and clients are identical. We simply collapse several upstream subscriptions into a single endpoint, so Claude Code, Cursor or the official SDKs only need a new base_url.',
+      q2: 'Which clients and frameworks work?',
+      a2: 'Anything that accepts a custom base_url: Claude Code, Cursor, Cline, Cherry Studio, Chatbox, the official OpenAI and Anthropic SDKs, LangChain, and more.',
+      q3: 'Do you store my conversations?',
+      a3: 'The gateway keeps call metadata only (model, token counts, latency, status) for billing and troubleshooting. Message bodies are not stored, and retention is configurable by admins.',
+      q4: 'How is usage billed?',
+      a4: 'You pay for what you use. Every request records input and output tokens with its cost, and the console lets you inspect details and set spend limits.'
+    },
     // User-focused value proposition
     heroSubtitle: 'One Key, All AI Models',
     heroDescription: 'No need to manage multiple subscriptions. Access Claude, GPT, Gemini and more with a single API key',

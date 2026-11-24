@@ -197,7 +197,7 @@
       <section
         v-if="snapshot"
         class="grid grid-cols-2 gap-3 sm:grid-cols-3"
-        :class="showThroughput ? 'xl:grid-cols-5' : 'xl:grid-cols-4'"
+        :class="showThroughput ? 'xl:grid-cols-6' : 'xl:grid-cols-4'"
         :aria-label="t('channelMonitorV2.summaryAria')"
       >
         <MetricCell
@@ -212,6 +212,12 @@
           :detail="latencyKpiSecondary(snapshot.metrics.ttft)"
           :title="latencyDetail(snapshot.metrics.ttft)"
           :state="ttftCellState(snapshot.health.ttft, snapshot.metrics.ttft)"
+        />
+        <MetricCell
+          :label="t('channelMonitorV2.metrics.durationP50')"
+          :value="formatMs(snapshot.metrics.duration.p50_ms)"
+          :detail="latencyKpiSecondary(snapshot.metrics.duration)"
+          :title="latencyDetail(snapshot.metrics.duration)"
         />
         <MetricCell
           v-if="showThroughput"
@@ -237,11 +243,11 @@
       <section
         v-else-if="loading"
         class="grid grid-cols-2 gap-3 sm:grid-cols-3"
-        :class="showThroughput ? 'xl:grid-cols-5' : 'xl:grid-cols-4'"
+        :class="showThroughput ? 'xl:grid-cols-6' : 'xl:grid-cols-4'"
         aria-hidden="true"
       >
         <div
-          v-for="i in (showThroughput ? 5 : 4)"
+          v-for="i in (showThroughput ? 6 : 4)"
           :key="i"
           class="h-24 animate-pulse rounded-2xl bg-gray-50 dark:bg-dark-900/30"
         />
@@ -288,12 +294,13 @@
         </div>
         <div class="min-h-0 max-h-[min(52vh,520px)] overflow-auto p-4 sm:p-5">
           <div v-if="activeTab === 'models'" class="table-container border-0">
-            <table class="table monitor-table min-w-[720px]">
+            <table class="table monitor-table min-w-[860px]">
               <thead>
                 <tr>
                   <th>{{ t('channelMonitorV2.table.platformModel') }}</th>
                   <th>{{ t('channelMonitorV2.metrics.successRate') }}</th>
                   <th>{{ t('channelMonitorV2.metrics.ttftP50') }}</th>
+                  <th>{{ t('channelMonitorV2.metrics.durationP50') }}</th>
                   <th v-if="showThroughput">{{ t('channelMonitorV2.metrics.tps') }}</th>
                   <th>{{ t('channelMonitorV2.metrics.cacheRate') }}</th>
                   <th v-if="showThroughput">{{ t('channelMonitorV2.metrics.rpm') }}</th>
@@ -324,6 +331,10 @@
                   <td>
                     <span class="block">{{ formatMs(row.metrics.ttft.p50_ms) }}</span>
                     <small class="text-xs text-gray-400">{{ latencyDetail(row.metrics.ttft) }}</small>
+                  </td>
+                  <td>
+                    <span class="block">{{ formatMs(row.metrics.duration.p50_ms) }}</span>
+                    <small class="text-xs text-gray-400">{{ latencyDetail(row.metrics.duration) }}</small>
                   </td>
                   <td v-if="showThroughput" :title="exactTps(row.metrics.tpm)">{{ formatTps(row.metrics.tpm) }}</td>
                   <td>{{ formatPercent(row.metrics.cache_rate) }}</td>

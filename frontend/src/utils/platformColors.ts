@@ -109,7 +109,7 @@ const ACCENT: Record<Platform, string> = {
   grok: '#71717a', // zinc-500
   kimi: '#ec4899', // pink-500
   zhipu: '#6366f1', // indigo-500
-  deepseek: '#14b8a6', // teal-500
+  deepseek: '#365cf5', // teal-500
   minimax: '#f43f5e', // rose-500
   opencode_go: '#f59e0b', // amber-500
   typesafe: '#0ea5e9', // sky-500
@@ -117,7 +117,7 @@ const ACCENT: Record<Platform, string> = {
   cline: '#8b5cf6', // violet-500（Cline 品牌紫 #9F58FA）
   composite: '#06b6d4', // cyan-500
 }
-const ACCENT_DEFAULT = '#14b8a6' // primary-500 (teal)
+const ACCENT_DEFAULT = '#365cf5' // primary-500 (teal)
 
 // ── Accent bar (gradient) ───────────────────────────────────────────
 const ACCENT_BAR: Record<Platform, string> = {

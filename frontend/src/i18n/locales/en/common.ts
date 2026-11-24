@@ -206,9 +206,12 @@ export default {
     paymentConfig: 'Payment Config',
     paymentPlans: 'Plans',
     channelManagement: 'Channels',
+    usersAndBilling: 'Users & Billing',
+    systemAndSecurity: 'System & Security',
     channelPricing: 'Channel Pricing',
     channelMonitor: 'Channel Monitor',
     channelStatus: 'Channel Status',
+    accountPool: 'Account Pool',
     riskControl: 'Risk Control',
     securityAudit: 'Security Audit',
     contentModeration: 'Content Moderation',
@@ -455,6 +458,35 @@ export default {
     verifyFailed: 'Verification failed, please try again',
     notEnabled: 'This operation requires two-factor authentication. Please enable TOTP in your profile first.',
     adminApiKeyForbidden: 'Admin API keys cannot perform this operation. Use a two-factor verified admin session.'
+  },
+
+  // Public account pool
+  accountPool: {
+    title: 'Account Pool',
+    subtitle: 'Aggregated health of the site account pool, refreshed every 30 seconds',
+    updatedAt: 'Updated {time}',
+    refresh: 'Refresh',
+    total: 'Accounts',
+    available: 'Available',
+    rateLimited: 'Rate limited',
+    overloaded: 'Overloaded',
+    errored: 'Errored',
+    paused: 'Paused',
+    availableRate: 'Availability',
+    platform: 'Platform',
+    capacity: 'Concurrency capacity',
+    concurrency: 'Concurrency',
+    oauthPool: 'OAuth pool',
+    apikeyPool: 'API key pool',
+    typeOauth: 'OAuth',
+    typeApikey: 'API',
+    noAccounts: 'None',
+    healthOk: 'Pool healthy',
+    healthWarn: 'Partly limited',
+    healthBad: 'Capacity strained',
+    empty: 'No public account pool data yet',
+    privacy: 'Aggregate counts only. No account names, credentials, groups or subscription details are exposed.',
+    loadFailed: 'Failed to load account pool'
   },
 
   // Dashboard

@@ -61,10 +61,10 @@ const isDarkMode = computed(() => {
 const chartColors = computed(() => ({
   text: isDarkMode.value ? '#e5e7eb' : '#374151',
   grid: isDarkMode.value ? '#374151' : '#e5e7eb',
-  input: '#3b82f6',
-  output: '#10b981',
-  cacheCreation: '#f59e0b',
-  cacheRead: '#06b6d4',
+  input: '#365cf5',
+  output: '#6366f1',
+  cacheCreation: '#d97706',
+  cacheRead: '#94a3b8',
   cacheHitRate: '#8b5cf6'
 }))
 

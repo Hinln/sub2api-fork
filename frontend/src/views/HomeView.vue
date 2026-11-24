@@ -91,360 +91,230 @@
   </div>
 
   <!-- Default Home Page — light landing -->
-    <div v-else class="vxl" data-testid="default-home">
-    <a class="vxl-skip" href="#main">{{ t('home.skipToContent') }}</a>
+      <div v-else class="hub" data-testid="default-home">
+    <a class="hub-skip" href="#main">{{ t('home.skipToContent') }}</a>
 
-    <header class="vxl-nav" :class="{ 'is-stuck': scrolled }">
-      <div class="vxl-rail vxl-nav-inner">
-        <router-link to="/" class="vxl-brand" :aria-label="siteName">
-          <span class="vxl-brand-mark"><img :src="siteLogo || '/logo.svg'" alt="" /></span>
-          <span class="vxl-brand-name">{{ siteName }}</span>
+    <header class="hub-nav">
+      <router-link to="/" class="hub-brand" :aria-label="siteName">
+        <img class="hub-brand-mark" :src="siteLogo || '/logo.svg'" alt="" />
+        <span class="hub-brand-name">{{ siteName }}</span>
+      </router-link>
+
+      <nav class="hub-navlinks" :aria-label="siteName">
+        <a href="#features">{{ t('home.nav.features') }}</a>
+        <a href="#integrate">{{ t('home.nav.integrate') }}</a>
+        <a href="#compare">{{ t('home.nav.compare') }}</a>
+        <a href="#faq">{{ t('home.nav.faq') }}</a>
+      </nav>
+
+      <div class="hub-navactions">
+        <button type="button" class="hub-lang" @click="toggleLocale">{{ otherLocaleLabel }}</button>
+        <router-link v-if="showModelPlazaEntry" class="hub-signin" to="/model-plaza">
+          {{ t('nav.modelPlaza') }}
         </router-link>
-
-        <nav class="vxl-links" :aria-label="siteName">
-          <a href="#features">{{ t('home.nav.features') }}</a>
-          <a href="#integrate">{{ t('home.nav.integrate') }}</a>
-          <a href="#compare">{{ t('home.nav.compare') }}</a>
-          <a href="#models">{{ t('home.nav.models') }}</a>
-          <a href="#faq">{{ t('home.nav.faq') }}</a>
-        </nav>
-
-        <div class="vxl-actions">
-          <button type="button" class="vxl-lang" @click="toggleLocale">{{ otherLocaleLabel }}</button>
-          <router-link v-if="showModelPlazaEntry" to="/model-plaza" class="vxl-ghost vxl-hide-sm">
-            {{ t('nav.modelPlaza') }}
-          </router-link>
-          <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer" class="vxl-ghost vxl-hide-sm">
-            {{ t('home.docs') }}
-          </a>
-          <router-link :to="isAuthenticated ? dashboardPath : '/login'" class="vxl-ghost vxl-hide-xs">
-            {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
-          </router-link>
-          <router-link v-if="!isAuthenticated" :to="ctaPath" class="vxl-btn vxl-btn-sm">
-            {{ t('home.getStarted') }}
-          </router-link>
-        </div>
+        <router-link class="hub-signin" :to="isAuthenticated ? dashboardPath : '/login'">
+          {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
+        </router-link>
+        <router-link v-if="!isAuthenticated" class="hub-btn hub-btn-sm" :to="ctaPath">
+          {{ t('home.getStarted') }}
+        </router-link>
       </div>
     </header>
 
     <main id="main">
-      <!-- Hero: one screen, asymmetric, no ground effects -->
-      <section class="vxl-hero">
-        <div class="vxl-rail vxl-hero-grid">
-          <div class="vxl-hero-copy">
-            <p class="vxl-kicker">
-              <span class="vxl-kicker-rule" aria-hidden="true"></span>
-              {{ t('home.badge') }}
-            </p>
-
-            <h1 class="vxl-display">
-              {{ t('home.heroLine1') }}<br />
-              <em>{{ t('home.heroLine2') }}</em>
-            </h1>
-
-            <p class="vxl-lead">{{ t('home.heroDescription') }}</p>
-
-            <div class="vxl-hero-actions">
-              <router-link :to="ctaPath" class="vxl-btn">
+      <!-- Field + board -->
+      <section class="hub-hero">
+        <div class="hub-hero-inner">
+          <div class="hub-hero-copy">
+            <h1 class="hub-display"><span>{{ t('home.heroLine1') }}</span><span>{{ t('home.heroLine2') }}</span></h1>
+            <p class="hub-lede">{{ t('home.heroDescription') }}</p>
+            <div class="hub-hero-actions">
+              <router-link class="hub-btn hub-btn-invert" :to="ctaPath">
                 {{ t('home.getStarted') }}
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" /></svg>
               </router-link>
-              <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer" class="vxl-arrow-link">
+              <a v-if="docUrl" class="hub-quiet-link" :href="docUrl" target="_blank" rel="noopener noreferrer">
                 {{ t('home.docs') }}
               </a>
-              <a v-else href="#integrate" class="vxl-arrow-link">{{ t('home.nav.integrate') }}</a>
+              <a v-else class="hub-quiet-link" href="#integrate">{{ t('home.nav.integrate') }}</a>
             </div>
-
           </div>
 
-          <div class="vxl-hero-panel">
-            <div class="vxl-bench terminal-container">
-              <div class="vxl-bench-bar">
-                <div class="vxl-tabs" role="tablist">
-                  <button
-                    type="button"
-                    role="tab"
-                    :aria-selected="lang === 'curl'"
-                    :class="{ 'is-on': lang === 'curl' }"
-                    @click="lang = 'curl'"
-                  >cURL</button>
-                  <button
-                    type="button"
-                    role="tab"
-                    :aria-selected="lang === 'python'"
-                    :class="{ 'is-on': lang === 'python' }"
-                    @click="lang = 'python'"
-                  >Python</button>
-                </div>
-                <span class="vxl-bench-route">{{ t('home.bench.status') }}</span>
-              </div>
-
-              <pre class="vxl-code"><code v-html="highlightedCode"></code></pre>
-
-              <div class="vxl-bench-foot">
-                <span class="vxl-mono">POST /v1/messages</span>
-                <button type="button" class="vxl-copy" @click="copy(currentSnippet)">
-                  {{ t('home.steps.copy') }}
-                </button>
-              </div>
-            </div>
-            <p class="vxl-panel-note">{{ t('home.bench.caption') }}</p>
-          </div>
-        </div>
-
-        <div class="vxl-rail vxl-facts-row">
-          <ul class="vxl-facts" :aria-label="t('home.featuresSubtitle')">
-            <li>{{ t('home.tags.subscriptionToApi') }}</li>
-            <li>{{ t('home.tags.stickySession') }}</li>
-            <li>{{ t('home.tags.realtimeBilling') }}</li>
-          </ul>
+          <figure class="hub-board">
+            <svg viewBox="0 0 460 300" role="img" :aria-label="t('home.features.unifiedGateway')">
+              <g class="hub-board-lines" fill="none" stroke="currentColor" stroke-linecap="round">
+                <path class="hub-wire" d="M96 150h56" />
+                <rect x="152" y="118" width="92" height="64" rx="2" />
+                <path class="hub-wire" d="M244 150h40" />
+                <path class="hub-wire" d="M284 150c30 0 30-62 62-62h34" />
+                <path class="hub-wire" d="M284 150h96" />
+                <path class="hub-wire" d="M284 150c30 0 30 62 62 62h34" />
+              </g>
+              <g class="hub-board-nodes">
+                <circle cx="284" cy="150" r="4" />
+                <circle cx="380" cy="88" r="4" />
+                <circle cx="380" cy="150" r="4" />
+                <circle cx="380" cy="212" r="4" />
+                <circle cx="96" cy="150" r="4" />
+              </g>
+              <g class="hub-board-labels">
+                <text x="18" y="146">your key</text>
+                <text x="18" y="164">sk-live</text>
+                <text x="168" y="146">gateway</text>
+                <text x="168" y="164">/v1</text>
+                <text x="392" y="84">Anthropic</text>
+                <text x="392" y="146">OpenAI</text>
+                <text x="392" y="208">Gemini</text>
+              </g>
+            </svg>
+          </figure>
         </div>
       </section>
 
-      <!-- Compatibility band: a rule-bounded roster, not cards -->
-      <div class="vxl-band">
-        <div class="vxl-rail vxl-compat">
-          <p class="vxl-mono vxl-compat-label">{{ t('home.compat.label') }}</p>
-          <ul class="vxl-clients" aria-label="Compatible clients">
-            <li>Claude Code</li>
-            <li>Cursor</li>
-            <li>Cline</li>
-            <li>Cherry Studio</li>
-            <li>OpenAI SDK</li>
-            <li>Anthropic SDK</li>
-          </ul>
-        </div>
-      </div>
+      <!-- Specimen: overlaps the field -->
+      <section class="hub-specimen">
+        <div class="hub-specimen-panel">
+          <div class="hub-specimen-bar">
+            <div class="hub-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="lang === 'curl'"
+                :class="{ 'is-on': lang === 'curl' }"
+                @click="lang = 'curl'"
+              >cURL</button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="lang === 'python'"
+                :class="{ 'is-on': lang === 'python' }"
+                @click="lang = 'python'"
+              >Python</button>
+            </div>
+            <span class="hub-specimen-endpoint">{{ t('home.bench.status') }}</span>
+          </div>
 
-      <!-- Features: capability ledger, asymmetric -->
-      <section id="features" class="vxl-section">
-        <div class="vxl-rail vxl-split">
-          <header class="vxl-split-head">
-            <p class="vxl-kicker">Capabilities</p>
+          <pre class="hub-code terminal-container"><code v-html="highlightedCode"></code></pre>
+
+          <div class="hub-specimen-foot">
+            <p class="hub-specimen-note">{{ t('home.bench.caption') }}</p>
+            <button type="button" class="hub-copy" @click="copy(currentSnippet)">
+              {{ t('home.steps.copy') }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Capabilities -->
+      <section id="features" class="hub-features">
+        <div class="hub-features-inner">
+          <div class="hub-features-intro">
             <h2>{{ t('home.featuresTitle') }}</h2>
-            <p class="vxl-note">{{ t('home.featuresSubtitle') }}</p>
-          </header>
-
-          <div class="vxl-ledger">
-            <article class="vxl-row">
-              <p class="vxl-tag">Gateway</p>
-              <div class="vxl-row-body">
-                <h3>{{ t('home.features.unifiedGateway') }}</h3>
-                <p>{{ t('home.features.unifiedGatewayDesc') }}</p>
-              </div>
-            </article>
-
-            <article class="vxl-row">
-              <p class="vxl-tag">Pool</p>
-              <div class="vxl-row-body">
-                <h3>{{ t('home.features.multiAccount') }}</h3>
-                <p>{{ t('home.features.multiAccountDesc') }}</p>
-              </div>
-            </article>
-
-            <article class="vxl-row">
-              <p class="vxl-tag">Billing</p>
-              <div class="vxl-row-body">
-                <h3>{{ t('home.features.balanceQuota') }}</h3>
-                <p>{{ t('home.features.balanceQuotaDesc') }}</p>
-              </div>
-            </article>
-
-            <!-- One diagram: one key, one gateway, three lanes -->
-            <figure class="vxl-diagram">
-              <svg class="vxl-diagram-landscape" viewBox="0 0 640 148" role="img" aria-label="One key through one gateway to three provider lanes">
-                <g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
-                  <rect x="1" y="56" width="104" height="36" rx="4" />
-                  <path d="M105 74h62" />
-                  <path d="M167 74h18" />
-                  <rect x="185" y="48" width="150" height="52" rx="4" />
-                  <path d="M335 74h72" />
-                  <path d="M407 74c26 0 26-40 52-40h60" />
-                  <path d="M407 74h112" />
-                  <path d="M407 74c26 0 26 40 52 40h60" />
-                  <circle cx="379" cy="74" r="2.5" fill="currentColor" stroke="none" />
-                  <circle cx="519" cy="34" r="2.5" fill="currentColor" stroke="none" />
-                  <circle cx="519" cy="74" r="2.5" fill="currentColor" stroke="none" />
-                  <circle cx="519" cy="114" r="2.5" fill="currentColor" stroke="none" />
-                </g>
-                <g class="vxl-diagram-text">
-                  <text x="18" y="78">sk-…</text>
-                  <text x="203" y="78">/v1/messages</text>
-                  <text x="536" y="38">anthropic</text>
-                  <text x="536" y="78">openai</text>
-                  <text x="536" y="118">gemini</text>
-                </g>
-              </svg>
-
-              <svg class="vxl-diagram-portrait" viewBox="0 0 340 268" role="img" aria-label="One key through one gateway to three provider lanes">
-                <g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
-                  <rect x="96" y="4" width="148" height="34" rx="4" />
-                  <path d="M170 38v18" />
-                  <rect x="58" y="56" width="224" height="40" rx="4" />
-                  <path d="M170 96v20" />
-                  <path d="M170 116H40v22" />
-                  <path d="M170 116v22" />
-                  <path d="M170 116h130v22" />
-                  <circle cx="40" cy="148" r="2.5" fill="currentColor" stroke="none" />
-                  <circle cx="170" cy="148" r="2.5" fill="currentColor" stroke="none" />
-                  <circle cx="300" cy="148" r="2.5" fill="currentColor" stroke="none" />
-                  <rect x="4" y="164" width="72" height="30" rx="4" />
-                  <rect x="134" y="164" width="72" height="30" rx="4" />
-                  <rect x="264" y="164" width="72" height="30" rx="4" />
-                </g>
-                <g class="vxl-diagram-text">
-                  <text x="118" y="26">sk-…</text>
-                  <text x="82" y="81">/v1/messages</text>
-                  <text x="14" y="184">anthropic</text>
-                  <text x="148" y="184">openai</text>
-                  <text x="278" y="184">gemini</text>
-                </g>
-              </svg>
-            </figure>
-
-            <div class="vxl-proto">
-              <p class="vxl-note">{{ t('home.compat.note') }}</p>
-              <ul>
-                <li><code><b>POST</b> /v1/messages</code></li>
-                <li><code><b>POST</b> /v1/chat/completions</code></li>
-                <li><code><b>POST</b> /v1/responses</code></li>
-              </ul>
-            </div>
+            <p>{{ t('home.featuresSubtitle') }}</p>
           </div>
+
+          <ul class="hub-caps">
+            <li>
+              <h3>{{ t('home.features.unifiedGateway') }}</h3>
+              <p>{{ t('home.features.unifiedGatewayDesc') }}</p>
+            </li>
+            <li>
+              <h3>{{ t('home.features.multiAccount') }}</h3>
+              <p>{{ t('home.features.multiAccountDesc') }}</p>
+            </li>
+            <li>
+              <h3>{{ t('home.features.balanceQuota') }}</h3>
+              <p>{{ t('home.features.balanceQuotaDesc') }}</p>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <!-- Integrate: endpoint + three labelled moves -->
-      <section id="integrate" class="vxl-section vxl-section-alt">
-        <div class="vxl-rail vxl-split">
-          <header class="vxl-split-head">
-            <p class="vxl-kicker">Quick start</p>
+      <!-- Integrate: a real sequence, so it is numbered -->
+      <section id="integrate" class="hub-steps">
+        <div class="hub-steps-inner">
+          <div class="hub-steps-intro">
             <h2>{{ t('home.steps.title') }}</h2>
-            <p class="vxl-note">{{ t('home.steps.subtitle') }}</p>
-          </header>
+            <p>{{ t('home.steps.subtitle') }}</p>
 
-          <div class="vxl-endpoint">
-            <p class="vxl-mono">{{ t('home.steps.endpoint') }} · BASE_URL</p>
-            <div class="vxl-endpoint-box">
+            <div class="hub-endpoint">
+              <span class="hub-endpoint-label">{{ t('home.steps.endpoint') }}</span>
               <code>{{ apiBase }}</code>
-              <button type="button" class="vxl-copy" @click="copy(apiBase)">{{ t('home.steps.copy') }}</button>
+              <button type="button" class="hub-copy hub-copy-dark" @click="copy(apiBase)">
+                {{ t('home.steps.copy') }}
+              </button>
             </div>
-            <p class="vxl-note">{{ t('home.steps.endpointNote') }}</p>
+            <p class="hub-endpoint-note">{{ t('home.steps.endpointNote') }}</p>
           </div>
-        </div>
 
-        <div class="vxl-rail vxl-steps">
-          <article class="vxl-step">
-            <p class="vxl-tag">Endpoint</p>
-            <h3>{{ t('home.steps.oneTitle') }}</h3>
-            <p>{{ t('home.steps.oneDesc') }}</p>
-          </article>
-          <article class="vxl-step">
-            <p class="vxl-tag">Key</p>
-            <h3>{{ t('home.steps.twoTitle') }}</h3>
-            <p>{{ t('home.steps.twoDesc') }}</p>
-          </article>
-          <article class="vxl-step">
-            <p class="vxl-tag">Request</p>
-            <h3>{{ t('home.steps.threeTitle') }}</h3>
-            <p>{{ t('home.steps.threeDesc') }}</p>
-          </article>
+          <ol class="hub-steps-list">
+            <li>
+              <h3>{{ t('home.steps.oneTitle') }}</h3>
+              <p>{{ t('home.steps.oneDesc') }}</p>
+            </li>
+            <li>
+              <h3>{{ t('home.steps.twoTitle') }}</h3>
+              <p>{{ t('home.steps.twoDesc') }}</p>
+            </li>
+            <li>
+              <h3>{{ t('home.steps.threeTitle') }}</h3>
+              <p>{{ t('home.steps.threeDesc') }}</p>
+            </li>
+          </ol>
         </div>
       </section>
 
-      <!-- Compare: spec sheet -->
-      <section id="compare" class="vxl-section">
-        <div class="vxl-rail vxl-split">
-          <header class="vxl-split-head">
-            <p class="vxl-kicker">Compare</p>
+      <!-- Compare: second field -->
+      <section id="compare" class="hub-compare">
+        <div class="hub-compare-inner">
+          <div class="hub-compare-intro">
             <h2>{{ t('home.comparison.title') }}</h2>
-            <p class="vxl-note">{{ t('home.comparison.subtitle') }}</p>
-          </header>
+            <p>{{ t('home.comparison.subtitle') }}</p>
+          </div>
 
-          <div class="vxl-table" role="table">
-            <div class="vxl-tr vxl-tr-head" role="row">
+          <div class="hub-table" role="table">
+            <div class="hub-tr hub-tr-head" role="row">
               <span role="columnheader">{{ t('home.comparison.headers.feature') }}</span>
               <span role="columnheader">{{ t('home.comparison.headers.official') }}</span>
-              <span role="columnheader" class="vxl-tr-us">{{ t('home.comparison.headers.us') }}</span>
+              <span role="columnheader" class="hub-us">{{ t('home.comparison.headers.us') }}</span>
             </div>
-            <div class="vxl-tr" role="row">
+            <div class="hub-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.pricing.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.pricing.official') }}</span>
-              <span role="cell" class="vxl-tr-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.pricing.us') }}</span>
+              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.pricing.us') }}</span>
             </div>
-            <div class="vxl-tr" role="row">
+            <div class="hub-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.models.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.models.official') }}</span>
-              <span role="cell" class="vxl-tr-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.models.us') }}</span>
+              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.models.us') }}</span>
             </div>
-            <div class="vxl-tr" role="row">
+            <div class="hub-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.management.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.management.official') }}</span>
-              <span role="cell" class="vxl-tr-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.management.us') }}</span>
+              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.management.us') }}</span>
             </div>
-            <div class="vxl-tr" role="row">
+            <div class="hub-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.stability.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.stability.official') }}</span>
-              <span role="cell" class="vxl-tr-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.stability.us') }}</span>
+              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.stability.us') }}</span>
             </div>
-            <div class="vxl-tr" role="row">
+            <div class="hub-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.control.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.control.official') }}</span>
-              <span role="cell" class="vxl-tr-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.control.us') }}</span>
+              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.control.us') }}</span>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- Models: roster -->
-      <section id="models" class="vxl-section vxl-section-alt vxl-section-tight">
-        <div class="vxl-rail vxl-split">
-          <header class="vxl-split-head">
-            <p class="vxl-kicker">Providers</p>
-            <h2>{{ t('home.providers.title') }}</h2>
-            <p class="vxl-note">{{ t('home.providers.description') }}</p>
-          </header>
-
-          <ul class="vxl-roster">
-            <li>
-              <span class="vxl-provider-mark" style="--c: #d97757" aria-hidden="true">C</span>
-              <span class="vxl-provider-name">Claude</span>
-              <span class="vxl-provider-state">{{ t('home.providers.supported') }}</span>
-            </li>
-            <li>
-              <span class="vxl-provider-mark" style="--c: #10a37f" aria-hidden="true">G</span>
-              <span class="vxl-provider-name">GPT</span>
-              <span class="vxl-provider-state">{{ t('home.providers.supported') }}</span>
-            </li>
-            <li>
-              <span class="vxl-provider-mark" style="--c: #4285f4" aria-hidden="true">G</span>
-              <span class="vxl-provider-name">Gemini</span>
-              <span class="vxl-provider-state">{{ t('home.providers.supported') }}</span>
-            </li>
-            <li>
-              <span class="vxl-provider-mark" style="--c: #6b7280" aria-hidden="true">A</span>
-              <span class="vxl-provider-name">Antigravity</span>
-              <span class="vxl-provider-state">{{ t('home.providers.supported') }}</span>
-            </li>
-            <li class="is-muted">
-              <span class="vxl-provider-mark" style="--c: #9ca3af" aria-hidden="true">+</span>
-              <span class="vxl-provider-name">{{ t('home.providers.more') }}</span>
-              <span class="vxl-provider-state">{{ t('home.providers.soon') }}</span>
-            </li>
-          </ul>
         </div>
       </section>
 
       <!-- FAQ -->
-      <section id="faq" class="vxl-section">
-        <div class="vxl-rail vxl-split">
-          <header class="vxl-split-head">
-            <p class="vxl-kicker">FAQ</p>
+      <section id="faq" class="hub-faq">
+        <div class="hub-faq-inner">
+          <div class="hub-faq-intro">
             <h2>{{ t('home.faq.title') }}</h2>
-            <p class="vxl-note">{{ t('home.faq.subtitle') }}</p>
-          </header>
+            <p>{{ t('home.faq.subtitle') }}</p>
+          </div>
 
-          <div class="vxl-faq">
+          <div class="hub-faq-list">
             <details>
               <summary>{{ t('home.faq.q1') }}<span aria-hidden="true"></span></summary>
               <p>{{ t('home.faq.a1') }}</p>
@@ -465,20 +335,16 @@
         </div>
       </section>
 
-      <!-- CTA -->
-      <section class="vxl-cta-section">
-        <div class="vxl-rail vxl-cta">
-          <div>
-            <p class="vxl-kicker">Start</p>
-            <h2 class="vxl-cta-title">{{ t('home.cta.title') }}</h2>
-            <p class="vxl-note">{{ t('home.cta.description') }}</p>
-          </div>
-          <div class="vxl-cta-actions">
-            <router-link :to="isAuthenticated ? dashboardPath : ctaPath" class="vxl-btn">
+      <!-- Close -->
+      <section class="hub-close">
+        <div class="hub-close-inner">
+          <h2>{{ t('home.cta.title') }}</h2>
+          <p>{{ t('home.cta.description') }}</p>
+          <div class="hub-hero-actions">
+            <router-link class="hub-btn hub-btn-invert" :to="isAuthenticated ? dashboardPath : ctaPath">
               {{ isAuthenticated ? t('home.goToDashboard') : t('home.cta.button') }}
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" /></svg>
             </router-link>
-            <router-link :to="isAuthenticated ? dashboardPath : '/login'" class="vxl-arrow-link">
+            <router-link class="hub-quiet-link" :to="isAuthenticated ? dashboardPath : '/login'">
               {{ t('home.login') }}
             </router-link>
           </div>
@@ -486,17 +352,17 @@
       </section>
     </main>
 
-    <footer class="vxl-footer">
-      <div class="vxl-rail vxl-footer-main">
-        <div class="vxl-footer-brand">
-          <router-link to="/" class="vxl-brand">
-            <span class="vxl-brand-mark"><img :src="siteLogo || '/logo.svg'" alt="" /></span>
-            <span class="vxl-brand-name">{{ siteName }}</span>
+    <footer class="hub-footer">
+      <div class="hub-footer-inner">
+        <div class="hub-footer-brand">
+          <router-link to="/" class="hub-brand hub-brand-footer">
+            <img class="hub-brand-mark" :src="siteLogo || '/logo.svg'" alt="" />
+            <span class="hub-brand-name">{{ siteName }}</span>
           </router-link>
-          <p class="vxl-note">{{ siteSubtitle }}</p>
+          <p>{{ siteSubtitle }}</p>
         </div>
 
-        <nav class="vxl-footer-links" aria-label="Footer">
+        <nav class="hub-footer-links" aria-label="Footer">
           <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer">{{ t('home.docs') }}</a>
           <a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="#features">{{ t('home.nav.features') }}</a>
@@ -504,14 +370,14 @@
         </nav>
       </div>
 
-      <div class="vxl-rail vxl-footer-bottom">
+      <div class="hub-footer-legal">
         <p>&copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}</p>
-        <p class="vxl-mono">sub2api · LGPL-3.0</p>
+        <p>sub2api · LGPL-3.0</p>
       </div>
     </footer>
 
-    <transition name="vxl-fade">
-      <div v-if="toast" class="vxl-toast" role="status">{{ toast }}</div>
+    <transition name="hub-fade">
+      <div v-if="toast" class="hub-toast" role="status">{{ toast }}</div>
     </transition>
   </div>
 </template>
@@ -646,7 +512,7 @@ const highlightedCode = computed(() => {
   TOKEN_RE.lastIndex = 0
   while ((match = TOKEN_RE.exec(raw)) !== null) {
     out += escapeHtml(raw.slice(last, match.index))
-    const cls = match[1] ? 'vxl-tok-com' : match[2] ? 'vxl-tok-str' : match[3] ? 'vxl-tok-kw' : 'vxl-tok-num'
+    const cls = match[1] ? 'hub-tok-com' : match[2] ? 'hub-tok-str' : match[3] ? 'hub-tok-kw' : 'hub-tok-num'
     out += `<span class="${cls}">${escapeHtml(match[0])}</span>`
     last = match.index + match[0].length
   }
@@ -704,775 +570,668 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* =========================================================
-   Vexlune Hub — spec-sheet landing
-   Paper + ink + one cobalt accent. No gradients, no shadows,
-   no glass, no decorative numbering.
+   Vexlune Hub — "The Bus"
+   Electric-blue field, white panel, one switchboard.
+   Flat colour only: no gradients, no shadows, no glass.
    ========================================================= */
-.vxl {
-  --paper: #f8f7f3;
-  --surface: #ffffff;
-  --ink: #141815;
-  --body: #3d453e;
-  --muted: #6a736c;
-  --rule: #d7dad2;
-  --rule-soft: #e7e9e2;
-  --accent: #1e3fd6;
-  --accent-soft: #e8ecfb;
-  --code-bg: #141816;
-  --code-ink: #cfd6cd;
-  --code-dim: #6f7d72;
-  --code-str: #b9d39a;
-  --code-kw: #8fb6ff;
-  --code-num: #e0b87a;
+.hub {
+  --blue: #1b3bff;
+  --blue-deep: #1229c4;
+  --navy: #0a0f2c;
+  --white: #ffffff;
+  --tint: #eef0ff;
+  --slate: #4a4f6b;
+  --hair: #dfe3f4;
+  --ice: #e6eaff;
+  --key: #9db4ff;
 
-  --rail: 1200px;
-  --gutter: clamp(20px, 4vw, 56px);
-  --nav-h: 68px;
-
-  --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
-  --sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --shell: 1280px;
+  --pad: clamp(20px, 5vw, 64px);
+  --gap: clamp(40px, 6vw, 96px);
 
   position: relative;
   min-height: 100vh;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--white);
+  color: var(--navy);
   color-scheme: light;
-  font-family: var(--sans);
-  font-size: 15.5px;
-  line-height: 1.65;
+  font-family: Helvetica, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-.vxl *,
-.vxl *::before,
-.vxl *::after { box-sizing: border-box; }
-.vxl :where(h1, h2, h3, p, figure, dl, dd) { margin: 0; }
-.vxl :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
-.vxl a { color: inherit; text-decoration: none; }
-.vxl button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-.vxl code, .vxl pre, .vxl .vxl-mono { font-family: var(--mono); }
-.vxl :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-.vxl ::selection { background: var(--accent-soft); }
-
-.vxl-rail {
-  width: min(var(--rail), calc(100% - var(--gutter) * 2));
-  margin-inline: auto;
+.hub *,
+.hub *::before,
+.hub *::after { box-sizing: border-box; }
+.hub :where(h1, h2, h3, p, figure) { margin: 0; }
+.hub :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.hub a { color: inherit; text-decoration: none; }
+.hub button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.hub pre, .hub code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.hub :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 1px;
 }
+.hub-hero :focus-visible,
+.hub-close :focus-visible,
+.hub-compare :focus-visible { outline-color: var(--white); }
 
-.vxl-skip {
+.hub-skip {
   position: absolute;
   left: -9999px;
-  top: 0;
-  padding: 10px 14px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 13px;
-  z-index: 100;
+  top: 12px;
+  padding: 10px 16px;
+  background: var(--navy);
+  color: var(--white);
+  z-index: 90;
 }
-.vxl-skip:focus { left: 12px; top: 12px; }
+.hub-skip:focus { left: 12px; }
 
-/* ---------- shared type ---------- */
-.vxl-kicker {
-  display: inline-flex;
+/* ---------------- nav ---------------- */
+.hub-nav {
+  display: flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.vxl-kicker-rule { width: 26px; height: 1px; background: var(--rule); }
-
-.vxl-display {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.5rem, 5.1vw, 4.5rem);
-  line-height: 1.03;
-  letter-spacing: -0.028em;
-}
-.vxl-display em {
-  font-style: italic;
-  color: var(--ink);
+  gap: clamp(20px, 3vw, 48px);
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin-inline: auto;
+  padding-block: 22px;
 }
 
-.vxl-lead {
-  max-width: 46ch;
-  color: var(--body);
-  font-size: clamp(1rem, 1.15vw, 1.12rem);
-  line-height: 1.6;
-}
+.hub-brand { display: inline-flex; align-items: center; gap: 10px; }
+.hub-brand-mark { width: 24px; height: 24px; object-fit: contain; display: block; }
+.hub-brand-name { font-size: 1rem; font-weight: 700; letter-spacing: -0.015em; }
 
-.vxl-note {
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.65;
-  max-width: 52ch;
+.hub-navlinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 32px);
 }
-
-.vxl-mono {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
+.hub-navlinks a {
+  font-size: 0.95rem;
+  color: var(--slate);
+  padding-block: 6px;
 }
+.hub-navlinks a:hover { color: var(--blue); }
 
-.vxl-tag {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding-top: 4px;
+.hub-navactions {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 22px);
+  margin-left: auto;
 }
+.hub-lang {
+  font-size: 0.82rem;
+  color: var(--slate);
+  padding: 6px 4px;
+}
+.hub-lang:hover { color: var(--blue); }
+.hub-signin { font-size: 0.95rem; color: var(--navy); }
+.hub-signin:hover { color: var(--blue); }
 
-/* ---------- buttons and links ---------- */
-.vxl-btn {
+/* ---------------- buttons ---------------- */
+.hub-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 20px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.9rem;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: transform 0.14s ease, background-color 0.14s ease;
+  min-height: 52px;
+  padding: 0 26px;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 1rem;
+  font-weight: 600;
+  border: 2px solid var(--blue);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.vxl-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.vxl a.vxl-btn { color: var(--paper); }
-.vxl-btn:hover { background: #000; transform: translateY(-1px); }
-.vxl-btn:active { transform: translateY(0); }
-.vxl-btn-sm { height: 36px; padding: 0 14px; font-size: 0.84rem; }
+.hub-btn:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
+.hub a.hub-btn { color: var(--white); }
+.hub a.hub-btn-invert { color: var(--blue); }
+.hub a.hub-btn-invert:hover { color: var(--white); }
+.hub-btn-sm { min-height: 40px; padding: 0 16px; font-size: 0.9rem; }
 
-.vxl-ghost {
+.hub-btn-invert {
+  background: var(--white);
+  color: var(--blue);
+  border-color: var(--white);
+}
+.hub-btn-invert:hover {
+  background: transparent;
+  color: var(--white);
+  border-color: var(--white);
+}
+
+.hub-quiet-link {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 6px;
-  color: var(--body);
-  font-size: 0.86rem;
-  border-bottom: 1px solid transparent;
+  min-height: 52px;
+  color: var(--ice);
+  font-size: 1rem;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
 }
-.vxl-ghost:hover { color: var(--ink); border-bottom-color: var(--ink); }
+.hub-quiet-link:hover { border-bottom-color: currentColor; }
 
-.vxl-arrow-link {
-  position: relative;
-  display: inline-flex;
+/* ---------------- hero field ---------------- */
+.hub-hero {
+  background: var(--blue);
+  color: var(--white);
+  padding: clamp(56px, 7vw, 96px) 0 clamp(200px, 22vw, 280px);
+}
+
+.hub-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: var(--gap);
   align-items: center;
-  gap: 6px;
-  height: 44px;
-  color: var(--ink);
-  font-size: 0.9rem;
-  border-bottom: 1px solid var(--rule);
-  transition: border-color 0.14s ease;
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin-inline: auto;
 }
-.vxl-arrow-link::after {
-  content: "→";
-  font-family: var(--mono);
-  transition: transform 0.14s ease;
-}
-.vxl-arrow-link:hover { border-bottom-color: var(--ink); }
-.vxl-arrow-link:hover::after { transform: translateX(3px); }
 
-/* ---------- nav ---------- */
-.vxl-nav {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: var(--paper);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.16s ease;
-}
-.vxl-nav.is-stuck { border-bottom-color: var(--rule); }
+.hub-hero-copy { display: flex; flex-direction: column; gap: 28px; }
 
-.vxl-nav-inner {
+.hub-display span { display: block; }
+.hub-display {
+  font-size: clamp(2.6rem, 5.6vw, 5rem);
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  max-width: 15ch;
+}
+
+.hub-lede {
+  max-width: 46ch;
+  color: var(--ice);
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.hub-hero-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 28px;
-  height: var(--nav-h);
 }
 
-.vxl-brand { display: inline-flex; align-items: center; gap: 10px; }
-.vxl-brand-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--rule);
-  background: var(--surface);
+/* ---------------- switchboard ---------------- */
+.hub-board {
+  justify-self: end;
+  width: min(100%, 620px);
+  color: var(--white);
 }
-.vxl-brand-mark img { width: 18px; height: 18px; object-fit: contain; display: block; }
-.vxl-brand-name { font-size: 0.98rem; font-weight: 600; letter-spacing: -0.01em; }
+.hub-board svg { width: 100%; height: auto; display: block; overflow: visible; }
+.hub-board-lines { stroke-width: 1.75; opacity: 0.95; }
+.hub-board-lines rect { fill: none; }
+.hub-board-nodes circle { fill: var(--white); }
+.hub-board-labels text {
+  fill: var(--ice);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  letter-spacing: 0.01em;
+}
+.hub-wire { cursor: default; transition: stroke-width 0.15s ease; }
+.hub-wire:hover { stroke-width: 3.5; }
 
-.vxl-links {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin-left: 12px;
+/* ---------------- specimen panel ---------------- */
+.hub-specimen {
+  width: min(1120px, 100% - var(--pad) * 2);
+  margin: -180px auto 0;
+  position: relative;
+  z-index: 2;
 }
-.vxl-links a {
-  font-size: 0.86rem;
-  color: var(--body);
-  padding: 4px 0;
-  border-bottom: 1px solid transparent;
+.hub-specimen-panel {
+  background: var(--white);
+  border: 2px solid var(--navy);
+  border-radius: 2px;
 }
-.vxl-links a:hover { color: var(--ink); border-bottom-color: var(--rule); }
-
-.vxl-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-.vxl-lang {
-  height: 30px;
-  padding: 0 8px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  border: 1px solid transparent;
-}
-.vxl-lang:hover { color: var(--ink); border-color: var(--rule); }
-
-/* ---------- hero ---------- */
-.vxl-hero {
-  min-height: calc(100svh - var(--nav-h));
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-}
-
-.vxl-hero-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4.6fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: center;
-  padding-block: clamp(24px, 4vh, 48px);
-}
-
-.vxl-hero-copy { display: flex; flex-direction: column; gap: 26px; }
-.vxl-hero-copy .vxl-display { margin-top: -6px; }
-
-.vxl-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 22px;
-}
-
-.vxl-facts-row {
-  border-top: 1px solid var(--rule);
-  padding: 14px 0 clamp(16px, 2.4vh, 26px);
-}
-.vxl-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-}
-.vxl-facts li {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 0 18px;
-  border-left: 1px solid var(--rule);
-}
-.vxl-facts li:first-child { padding-left: 0; border-left: 0; }
-
-.vxl-hero-panel { display: flex; flex-direction: column; gap: 12px; }
-
-/* code bench: the product itself, flat */
-.vxl-bench {
-  border: 1px solid var(--rule);
-  background: var(--code-bg);
-  color: var(--code-ink);
-}
-.vxl-bench-bar {
+.hub-specimen-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 2px solid var(--navy);
+}
+.hub-tabs { display: flex; gap: 6px; }
+.hub-tabs button {
+  min-height: 32px;
   padding: 0 12px;
-  height: 42px;
-  border-bottom: 1px solid #242a26;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--slate);
+  border: 2px solid transparent;
 }
-.vxl-tabs { display: flex; gap: 2px; }
-.vxl-tabs button {
-  height: 28px;
-  padding: 0 10px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #7f8c82;
-  border-bottom: 1px solid transparent;
+.hub-tabs button:hover { color: var(--navy); }
+.hub-tabs button.is-on {
+  color: var(--white);
+  background: var(--navy);
 }
-.vxl-tabs button:hover { color: var(--code-ink); }
-.vxl-tabs button.is-on { color: #eaf0e8; border-bottom-color: #eaf0e8; }
-.vxl-bench-route {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #6f7d72;
-  white-space: nowrap;
+.hub-specimen-endpoint {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--slate);
 }
-.vxl-code {
+
+.hub-code {
   margin: 0;
-  padding: 18px 16px;
+  padding: 22px 20px;
+  background: var(--navy);
+  color: #dfe3f4;
+  font-size: 13.5px;
+  line-height: 1.7;
   overflow-x: auto;
-  font-size: 12.5px;
-  line-height: 1.72;
   tab-size: 2;
 }
-.vxl-code code { font-family: var(--mono); white-space: pre; }
-.vxl-tok-com { color: var(--code-dim); }
-.vxl-tok-str { color: var(--code-str); }
-.vxl-tok-kw { color: var(--code-kw); }
-.vxl-tok-num { color: var(--code-num); }
+.hub-code code { white-space: pre; }
+.hub-tok-com { color: #7c84a8; }
+.hub-tok-str { color: #9fe3b6; }
+.hub-tok-kw { color: #9db4ff; }
+.hub-tok-num { color: #ffd48a; }
 
-.vxl-bench-foot {
+.hub-specimen-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-top: 1px solid #242a26;
+  gap: 16px;
+  padding: 12px 16px;
 }
-.vxl-bench-foot .vxl-mono { color: #6f7d72; }
-.vxl-copy {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #cfd6cd;
-  border: 1px solid #2f3833;
-  padding: 4px 8px;
-  transition: color 0.14s ease, border-color 0.14s ease;
+.hub-specimen-note { color: var(--slate); font-size: 0.92rem; }
+.hub-copy {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--navy);
+  border: 2px solid var(--navy);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.vxl-copy:hover { color: #fff; border-color: #59655e; }
+.hub-copy:hover { background: var(--navy); color: var(--white); }
+.hub-copy-dark { border-color: var(--navy); }
 
-.vxl-panel-note {
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-/* ---------- band: compatibility ---------- */
-.vxl-band {
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  background: var(--surface);
-}
-.vxl-compat {
-  display: flex;
-  align-items: center;
-  gap: clamp(20px, 3vw, 44px);
-  min-height: 64px;
-  padding: 14px 0;
-  flex-wrap: wrap;
-}
-.vxl-compat-label { color: var(--muted); white-space: nowrap; }
-.vxl-clients {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0;
-}
-.vxl-clients li {
-  font-size: 0.86rem;
-  color: var(--body);
-  padding: 0 18px;
-  border-left: 1px solid var(--rule);
-}
-.vxl-clients li:first-child { padding-left: 0; border-left: 0; }
-
-/* ---------- sections ---------- */
-.vxl-section {
-  padding: clamp(64px, 8vw, 104px) 0;
-  border-bottom: 1px solid var(--rule);
-}
-.vxl-section-tight { padding: clamp(52px, 6vw, 76px) 0; }
-.vxl-section-alt { background: var(--surface); }
-
-.vxl-split {
+/* ---------------- capabilities ---------------- */
+.hub-features { padding: clamp(72px, 9vw, 128px) 0; }
+.hub-features-inner {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: clamp(28px, 4.5vw, 72px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--gap);
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin-inline: auto;
   align-items: start;
 }
-
-.vxl-split-head {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  position: sticky;
-  top: calc(var(--nav-h) + 28px);
+.hub-features-intro h2 {
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 700;
 }
-.vxl-split-head h2 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(1.7rem, 2.5vw, 2.35rem);
-  line-height: 1.14;
-  letter-spacing: -0.022em;
+.hub-features-intro p {
+  margin-top: 18px;
+  max-width: 34ch;
+  color: var(--slate);
 }
 
-/* ---------- capability ledger ---------- */
-.vxl-ledger { display: flex; flex-direction: column; }
+.hub-features-intro h2, .hub-steps-intro h2, .hub-compare-intro h2, .hub-faq-intro h2 { text-wrap: balance; }
 
-.vxl-row {
+.hub-caps { display: grid; gap: clamp(28px, 3.4vw, 44px); }
+.hub-caps h3 {
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.hub-caps p {
+  margin-top: 8px;
+  max-width: 52ch;
+  color: var(--slate);
+}
+
+/* ---------------- steps ---------------- */
+.hub-steps {
+  background: var(--tint);
+  padding: clamp(72px, 9vw, 128px) 0;
+}
+.hub-steps-inner {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 20px;
-  padding: 22px 0;
-  border-top: 1px solid var(--rule);
-  transition: background-color 0.16s ease;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--gap);
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin-inline: auto;
+  align-items: start;
 }
-.vxl-row:last-of-type { border-bottom: 1px solid var(--rule); }
-.vxl-row:hover { background: var(--surface); }
-.vxl-row-body h3 {
-  font-size: 1.02rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-bottom: 6px;
+.hub-steps-intro h2 {
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 700;
 }
-.vxl-row-body p { color: var(--body); font-size: 0.92rem; max-width: 58ch; }
-
-.vxl-diagram {
-  border: 1px solid var(--rule);
-  border-top: 0;
-  background: var(--surface);
-  padding: 18px 16px 10px;
-}
-.vxl-diagram svg { width: 100%; height: auto; color: var(--rule); display: block; }
-.vxl-diagram svg.vxl-diagram-portrait { display: none; }
-.vxl-diagram-text text {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  fill: var(--muted);
+.hub-steps-intro > p {
+  margin-top: 16px;
+  max-width: 34ch;
+  color: var(--slate);
 }
 
-.vxl-proto {
-  border: 1px solid var(--rule);
-  border-top: 0;
-  background: var(--surface);
-  padding: 18px 20px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 18px;
-  align-items: center;
-}
-.vxl-proto ul { display: flex; flex-wrap: wrap; gap: 8px; }
-.vxl-proto code {
-  display: inline-block;
-  font-size: 11.5px;
-  color: var(--body);
-  border: 1px solid var(--rule);
-  padding: 5px 9px;
-  background: var(--paper);
-}
-.vxl-proto code b { color: var(--ink); font-weight: 600; }
-
-/* ---------- integrate ---------- */
-.vxl-endpoint {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-self: start;
-}
-.vxl-endpoint-box {
+.hub-endpoint {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  border: 1px solid var(--ink);
-  background: var(--surface);
-  padding: 10px 10px 10px 14px;
+  margin-top: 32px;
+  padding: 12px 14px;
+  background: var(--white);
+  border: 2px solid var(--navy);
+  border-radius: 2px;
+  flex-wrap: wrap;
 }
-.vxl-endpoint-box code {
-  font-size: 12.5px;
-  color: var(--ink);
+.hub-endpoint-label {
+  font-size: 0.82rem;
+  color: var(--slate);
+}
+.hub-endpoint code {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-right: auto;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.vxl-endpoint-box .vxl-copy { color: var(--body); border-color: var(--rule); }
-.vxl-endpoint-box .vxl-copy:hover { color: var(--ink); border-color: var(--ink); }
+.hub-endpoint-note { margin-top: 12px; font-size: 0.9rem; color: var(--slate); max-width: 40ch; }
 
-.vxl-steps {
+.hub-steps-list {
+  counter-reset: hubstep;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 40px);
-  margin-top: clamp(36px, 5vw, 64px);
+  gap: clamp(24px, 3vw, 36px);
 }
-.vxl-step {
-  border-top: 1px solid var(--ink);
-  padding-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.hub-steps-list li {
+  counter-increment: hubstep;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px 18px;
 }
-.vxl-step h3 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
-.vxl-step p:last-child { color: var(--body); font-size: 0.9rem; }
+.hub-steps-list li::before {
+  content: counter(hubstep);
+  grid-row: span 2;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.hub-steps-list h3 { font-size: 1.16rem; font-weight: 700; letter-spacing: -0.012em; }
+.hub-steps-list p { color: var(--slate); max-width: 48ch; }
 
-/* ---------- compare table ---------- */
-.vxl-table { border-top: 1px solid var(--ink); }
-.vxl-tr {
+/* ---------------- compare field ---------------- */
+.hub-compare {
+  background: var(--navy);
+  color: var(--white);
+  padding: clamp(72px, 9vw, 128px) 0;
+}
+.hub-compare-inner {
   display: grid;
-  grid-template-columns: minmax(120px, 1.1fr) minmax(120px, 1fr) minmax(140px, 1.25fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gap);
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin-inline: auto;
+  align-items: start;
+}
+.hub-compare-intro h2 {
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+.hub-compare-intro p {
+  margin-top: 16px;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 32ch;
+}
+
+.hub-table { display: grid; }
+.hub-tr {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(110px, 1fr) minmax(130px, 1.15fr);
   gap: 16px;
-  padding: 15px 12px;
-  border-bottom: 1px solid var(--rule);
-  font-size: 0.9rem;
-  align-items: baseline;
+  padding: 16px 14px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
-.vxl-tr:hover { background: var(--surface); }
-.vxl-tr-head {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  border-bottom-color: var(--rule);
+.hub-tr:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+.hub-tr-head {
+  border-top: 0;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.55);
 }
-.vxl-tr > span:first-child { color: var(--body); }
-.vxl-tr-us {
-  color: var(--ink);
-  font-weight: 500;
-  border-left: 1px solid var(--rule);
-  padding-left: 16px;
+.hub-tr > span:first-child { color: rgba(255, 255, 255, 0.92); }
+.hub-us {
+  color: var(--white);
+  font-weight: 600;
+  background: rgba(27, 59, 255, 0.22);
+  padding-inline: 14px;
+  margin-inline: -14px;
 }
-.vxl-tr-head .vxl-tr-us { font-weight: 400; color: var(--ink); }
+.hub-tr-head .hub-us { font-weight: 600; color: var(--white); }
 
-/* ---------- providers ---------- */
-.vxl-roster { border-top: 1px solid var(--rule); }
-.vxl-roster li {
+/* ---------------- faq ---------------- */
+.hub-faq { padding: clamp(72px, 9vw, 128px) 0; }
+.hub-faq-inner {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 13px 2px;
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--gap);
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin-inline: auto;
+  align-items: start;
 }
-.vxl-roster li.is-muted { opacity: 0.62; }
-.vxl-provider-mark {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--rule);
-  color: var(--c, var(--muted));
-  font-family: var(--mono);
-  font-size: 11px;
-  background: var(--surface);
+.hub-faq-intro h2 {
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 700;
 }
-.vxl-provider-name { font-size: 0.94rem; }
-.vxl-provider-state {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+.hub-faq-intro p { margin-top: 16px; color: var(--slate); max-width: 30ch; }
 
-/* ---------- faq ---------- */
-.vxl-faq { border-top: 1px solid var(--ink); }
-.vxl-faq details { border-bottom: 1px solid var(--rule); }
-.vxl-faq summary {
+.hub-faq-list { border-top: 1px solid var(--hair); }
+.hub-faq details { border-bottom: 1px solid var(--hair); }
+.hub-faq summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 18px 2px;
+  gap: 24px;
+  padding: 22px 2px;
   cursor: pointer;
-  font-size: 0.98rem;
-  font-weight: 500;
+  font-size: 1.05rem;
+  font-weight: 600;
   list-style: none;
 }
-.vxl-faq summary::-webkit-details-marker { display: none; }
-.vxl-faq summary span {
+.hub-faq summary::-webkit-details-marker { display: none; }
+.hub-faq summary span {
   position: relative;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   flex: none;
 }
-.vxl-faq summary span::before,
-.vxl-faq summary span::after {
+.hub-faq summary span::before,
+.hub-faq summary span::after {
   content: "";
   position: absolute;
   left: 0;
-  top: 5.5px;
-  width: 12px;
-  height: 1px;
-  background: var(--muted);
+  top: 6px;
+  width: 14px;
+  height: 2px;
+  background: var(--blue);
   transition: transform 0.16s ease;
 }
-.vxl-faq summary span::after { transform: rotate(90deg); }
-.vxl-faq details[open] summary span::after { transform: rotate(0deg); }
-.vxl-faq details p {
-  padding: 0 2px 20px;
-  color: var(--body);
-  font-size: 0.92rem;
-  max-width: 70ch;
+.hub-faq summary span::after { transform: rotate(90deg); }
+.hub-faq details[open] summary span::after { transform: rotate(0deg); }
+.hub-faq details p {
+  padding: 0 2px 24px;
+  max-width: 68ch;
+  color: var(--slate);
 }
 
-/* ---------- cta ---------- */
-.vxl-cta-section {
-  padding: clamp(56px, 7vw, 88px) 0;
-  border-bottom: 1px solid var(--rule);
+/* ---------------- close ---------------- */
+.hub-close {
+  background: var(--blue);
+  color: var(--white);
+  padding: clamp(64px, 8vw, 112px) 0;
 }
-.vxl-cta {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
-}
-.vxl-cta-title {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(1.9rem, 3.2vw, 3rem);
-  line-height: 1.08;
-  letter-spacing: -0.026em;
-  margin: 14px 0 12px;
-}
-.vxl-cta-actions {
+.hub-close-inner {
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin-inline: auto;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
 }
+.hub-close h2 {
+  font-size: clamp(2rem, 4.2vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  max-width: 18ch;
+}
+.hub-close p { color: var(--ice); max-width: 46ch; }
 
-/* ---------- footer ---------- */
-.vxl-footer { background: var(--paper); }
-.vxl-footer-main {
+/* ---------------- footer ---------------- */
+.hub-footer {
+  background: var(--navy);
+  color: var(--white);
+  padding: clamp(40px, 5vw, 64px) 0 28px;
+}
+.hub-footer-inner {
   display: flex;
   justify-content: space-between;
-  gap: 32px;
-  padding: clamp(36px, 5vw, 56px) 0 28px;
-  border-bottom: 1px solid var(--rule);
+  gap: 40px;
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin-inline: auto;
 }
-.vxl-footer-brand { display: flex; flex-direction: column; gap: 12px; }
-.vxl-footer-links { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
-.vxl-footer-links a { font-size: 0.86rem; color: var(--body); }
-.vxl-footer-links a:hover { color: var(--ink); border-bottom: 1px solid var(--ink); }
-.vxl-footer-bottom {
+.hub-brand-footer { color: var(--white); }
+.hub-footer-brand p { margin-top: 12px; color: rgba(255, 255, 255, 0.62); max-width: 32ch; font-size: 0.95rem; }
+.hub-footer-links { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
+.hub-footer-links a { color: rgba(255, 255, 255, 0.82); font-size: 0.95rem; }
+.hub-footer-links a:hover { color: var(--white); }
+.hub-footer-legal {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 0 28px;
-  font-size: 0.78rem;
-  color: var(--muted);
+  width: min(var(--shell), 100% - var(--pad) * 2);
+  margin: 40px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
 }
 
-/* ---------- toast ---------- */
-.vxl-toast {
+/* ---------------- toast ---------------- */
+.hub-toast {
   position: fixed;
   left: 50%;
   bottom: 28px;
   transform: translateX(-50%);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.82rem;
-  padding: 9px 16px;
-  z-index: 60;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 0.88rem;
+  padding: 10px 18px;
+  z-index: 70;
 }
-.vxl-fade-enter-active, .vxl-fade-leave-active { transition: opacity 0.16s ease; }
-.vxl-fade-enter-from, .vxl-fade-leave-to { opacity: 0; }
+.hub-fade-enter-active, .hub-fade-leave-active { transition: opacity 0.16s ease; }
+.hub-fade-enter-from, .hub-fade-leave-to { opacity: 0; }
 
-/* ---------- entrance: once, on load ---------- */
+/* ---------------- one page-load moment ---------------- */
 @media (prefers-reduced-motion: no-preference) {
-  .vxl-hero-copy > *,
-  .vxl-hero-panel > * {
-    animation: vxl-rise 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  .hub-hero-copy > * {
+    animation: hub-in 0.62s cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
-  .vxl-hero-copy > :nth-child(2) { animation-delay: 0.05s; }
-  .vxl-hero-copy > :nth-child(3) { animation-delay: 0.1s; }
-  .vxl-hero-copy > :nth-child(4) { animation-delay: 0.14s; }
-  .vxl-hero-copy > :nth-child(5) { animation-delay: 0.18s; }
-  .vxl-hero-panel > :nth-child(1) { animation-delay: 0.1s; }
-  .vxl-hero-panel > :nth-child(2) { animation-delay: 0.18s; }
+  .hub-hero-copy > :nth-child(2) { animation-delay: 0.08s; }
+  .hub-hero-copy > :nth-child(3) { animation-delay: 0.16s; }
+
+  .hub-wire {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 260;
+    animation: hub-draw 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.15s forwards;
+  }
+  .hub-wire:nth-of-type(2) { animation-delay: 0.3s; }
+  .hub-wire:nth-of-type(3) { animation-delay: 0.4s; }
+  .hub-wire:nth-of-type(4) { animation-delay: 0.5s; }
+  .hub-wire:nth-of-type(5) { animation-delay: 0.6s; }
 }
 
-@keyframes vxl-rise {
-  from { opacity: 0; transform: translateY(10px); }
+@keyframes hub-in {
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hub-draw {
+  to { stroke-dashoffset: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vxl *,
-  .vxl *::before,
-  .vxl *::after {
+  .hub *,
+  .hub *::before,
+  .hub *::after {
     animation: none !important;
     transition: none !important;
   }
+  .hub-wire { stroke-dasharray: none; stroke-dashoffset: 0; }
 }
 
-/* ---------- responsive ---------- */
+/* ---------------- responsive ---------------- */
 @media (max-width: 1080px) {
-  .vxl-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .vxl-hero { min-height: 0; padding-top: 48px; }
-  .vxl-split { grid-template-columns: minmax(0, 1fr); }
-  .vxl-split-head { position: static; }
-  .vxl-cta { grid-template-columns: minmax(0, 1fr); }
-  .vxl-cta-actions { justify-content: flex-start; }
+  .hub-hero-inner,
+  .hub-features-inner,
+  .hub-steps-inner,
+  .hub-compare-inner,
+  .hub-faq-inner { grid-template-columns: minmax(0, 1fr); }
+  .hub-board { justify-self: start; }
+  .hub-specimen { margin-top: -96px; }
 }
 
-@media (max-width: 860px) {
-  .vxl-links { display: none; }
-  .vxl-hide-sm { display: none; }
-  .vxl-diagram svg.vxl-diagram-landscape { display: none; }
-  .vxl-diagram svg.vxl-diagram-portrait { display: block; }
-  .vxl-steps { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .vxl-proto { grid-template-columns: minmax(0, 1fr); }
-  .vxl-facts li { padding: 0 12px; }
+@media (max-width: 820px) {
+  .hub-navlinks a,
+  .hub-lang,
+  .hub-signin {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+  .hub-navlinks { display: none; }
+  .hub-specimen { margin-top: -72px; }
+  .hub-specimen-foot { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 640px) {
-  .vxl { font-size: 15px; }
-  .vxl-hide-xs { display: none; }
-  .vxl-nav-inner { gap: 12px; }
-  .vxl-hero-actions { gap: 14px; }
-  .vxl-hero-actions .vxl-btn,
-  .vxl-cta-actions .vxl-btn { width: 100%; }
-  .vxl-facts { gap: 10px 0; }
-  .vxl-facts li { font-size: 10px; }
-  .vxl-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .vxl-tr {
+  .hub { font-size: 16px; }
+  .hub-nav { padding-block: 16px; gap: 12px; }
+  .hub-signin { display: none; }
+  .hub-hero { padding-bottom: 140px; }
+  .hub-hero-actions { gap: 16px; }
+  .hub-hero-actions .hub-btn { width: 100%; }
+  .hub-display { font-size: clamp(2.15rem, 9.4vw, 2.9rem); }
+  .hub-features-intro h2, .hub-steps-intro h2, .hub-compare-intro h2, .hub-faq-intro h2 { font-size: clamp(1.6rem, 7.4vw, 2rem); }
+  .hub-board svg text { font-size: 17px; }
+  .hub-specimen { width: calc(100% - var(--pad) * 2); margin-top: -64px; }
+  .hub-code { font-size: 10.5px; padding: 16px 14px; }
+  .hub-copy, .hub-tabs button, .hub-btn-sm { min-height: 44px; }
+  .hub-steps-list li { grid-template-columns: 48px minmax(0, 1fr); }
+  .hub-steps-list li::before { font-size: 2rem; }
+  .hub-tr {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
-    padding: 14px 2px;
+    padding: 16px 2px;
   }
-  .vxl-tr-head { display: none; }
-  .vxl-tr-us {
-    border-left: 0;
-    padding-left: 0;
-    border-top: 1px solid var(--rule-soft);
-    padding-top: 6px;
+  .hub-tr-head { display: none; }
+  .hub-us {
+    margin-inline: 0;
+    padding-inline: 10px;
+    border-left: 3px solid var(--blue);
   }
-  .vxl-tr-us::before {
-    content: attr(data-label) " · ";
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .hub-us::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 2px;
   }
-  .vxl-clients li { padding: 0 12px; font-size: 0.8rem; }
-  .vxl-footer-main { flex-direction: column; }
-  .vxl-footer-bottom { flex-direction: column; gap: 6px; }
-  .vxl-bench-route { display: none; }
-  .vxl-code { font-size: 10.5px; line-height: 1.7; padding: 14px 12px; }
-  .vxl-diagram svg.vxl-diagram-landscape { display: none; }
-  .vxl-diagram svg.vxl-diagram-portrait { display: block; }
+  .hub-footer-inner { flex-direction: column; }
+  .hub-footer-legal { flex-direction: column; gap: 6px; }
 }
 </style>

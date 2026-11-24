@@ -91,230 +91,300 @@
   </div>
 
   <!-- Default Home Page — light landing -->
-      <div v-else class="hub" data-testid="default-home">
-    <a class="hub-skip" href="#main">{{ t('home.skipToContent') }}</a>
+        <div v-else class="lp" data-testid="default-home">
+    <a class="lp-skip" href="#main">{{ t('home.skipToContent') }}</a>
 
-    <header class="hub-nav">
-      <router-link to="/" class="hub-brand" :aria-label="siteName">
-        <img class="hub-brand-mark" :src="siteLogo || '/logo.svg'" alt="" />
-        <span class="hub-brand-name">{{ siteName }}</span>
-      </router-link>
+    <header class="lp-nav" :class="{ 'is-stuck': scrolled }">
+      <div class="lp-container lp-nav-inner">
+        <router-link to="/" class="lp-brand" :aria-label="siteName">
+          <img class="lp-brand-mark" :src="siteLogo || '/logo.svg'" alt="" />
+          <span class="lp-brand-name">{{ siteName }}</span>
+        </router-link>
 
-      <nav class="hub-navlinks" :aria-label="siteName">
-        <a href="#features">{{ t('home.nav.features') }}</a>
-        <a href="#integrate">{{ t('home.nav.integrate') }}</a>
-        <a href="#compare">{{ t('home.nav.compare') }}</a>
-        <a href="#faq">{{ t('home.nav.faq') }}</a>
-      </nav>
+        <nav class="lp-navlinks" :aria-label="siteName">
+          <a href="#features">{{ t('home.nav.features') }}</a>
+          <a href="#integrate">{{ t('home.nav.integrate') }}</a>
+          <a href="#compare">{{ t('home.nav.compare') }}</a>
+          <a href="#faq">{{ t('home.nav.faq') }}</a>
+        </nav>
 
-      <div class="hub-navactions">
-        <button type="button" class="hub-lang" @click="toggleLocale">{{ otherLocaleLabel }}</button>
-        <router-link v-if="showModelPlazaEntry" class="hub-signin" to="/model-plaza">
-          {{ t('nav.modelPlaza') }}
-        </router-link>
-        <router-link class="hub-signin" :to="isAuthenticated ? dashboardPath : '/login'">
-          {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
-        </router-link>
-        <router-link v-if="!isAuthenticated" class="hub-btn hub-btn-sm" :to="ctaPath">
-          {{ t('home.getStarted') }}
-        </router-link>
+        <div class="lp-navactions">
+          <button type="button" class="lp-lang" @click="toggleLocale">{{ otherLocaleLabel }}</button>
+          <router-link v-if="showModelPlazaEntry" class="lp-ghost lp-hide-sm" to="/model-plaza">
+            {{ t('nav.modelPlaza') }}
+          </router-link>
+          <a v-if="docUrl" class="lp-ghost lp-hide-sm" :href="docUrl" target="_blank" rel="noopener noreferrer">
+            {{ t('home.docs') }}
+          </a>
+          <router-link class="lp-ghost lp-hide-xs" :to="isAuthenticated ? dashboardPath : '/login'">
+            {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
+          </router-link>
+          <router-link v-if="!isAuthenticated" class="lp-btn lp-btn-sm" :to="ctaPath">
+            {{ t('home.getStarted') }}
+          </router-link>
+        </div>
       </div>
     </header>
 
     <main id="main">
-      <!-- Field + board -->
-      <section class="hub-hero">
-        <div class="hub-hero-inner">
-          <div class="hub-hero-copy">
-            <h1 class="hub-display"><span>{{ t('home.heroLine1') }}</span><span>{{ t('home.heroLine2') }}</span></h1>
-            <p class="hub-lede">{{ t('home.heroDescription') }}</p>
-            <div class="hub-hero-actions">
-              <router-link class="hub-btn hub-btn-invert" :to="ctaPath">
-                {{ t('home.getStarted') }}
-              </router-link>
-              <a v-if="docUrl" class="hub-quiet-link" :href="docUrl" target="_blank" rel="noopener noreferrer">
+      <!-- Hero -->
+      <section class="lp-hero">
+        <div class="lp-container lp-hero-grid">
+          <div class="lp-hero-copy">
+            <h1 class="lp-title">
+              <span>{{ t('home.heroLine1') }}</span>
+              <span>{{ t('home.heroLine2') }}</span>
+            </h1>
+
+            <p class="lp-sub">{{ t('home.heroDescription') }}</p>
+
+            <div class="lp-actions">
+              <router-link class="lp-btn" :to="ctaPath">{{ t('home.getStarted') }}</router-link>
+              <a v-if="docUrl" class="lp-btn lp-btn-ghost" :href="docUrl" target="_blank" rel="noopener noreferrer">
                 {{ t('home.docs') }}
               </a>
-              <a v-else class="hub-quiet-link" href="#integrate">{{ t('home.nav.integrate') }}</a>
+              <a v-else class="lp-btn lp-btn-ghost" href="#integrate">{{ t('home.nav.integrate') }}</a>
             </div>
+
+            <ul class="lp-trust">
+              <li>{{ t('home.tags.subscriptionToApi') }}</li>
+              <li>{{ t('home.tags.stickySession') }}</li>
+              <li>{{ t('home.tags.realtimeBilling') }}</li>
+            </ul>
           </div>
 
-          <figure class="hub-board">
-            <svg viewBox="0 0 460 300" role="img" :aria-label="t('home.features.unifiedGateway')">
-              <g class="hub-board-lines" fill="none" stroke="currentColor" stroke-linecap="round">
-                <path class="hub-wire" d="M96 150h56" />
-                <rect x="152" y="118" width="92" height="64" rx="2" />
-                <path class="hub-wire" d="M244 150h40" />
-                <path class="hub-wire" d="M284 150c30 0 30-62 62-62h34" />
-                <path class="hub-wire" d="M284 150h96" />
-                <path class="hub-wire" d="M284 150c30 0 30 62 62 62h34" />
-              </g>
-              <g class="hub-board-nodes">
-                <circle cx="284" cy="150" r="4" />
-                <circle cx="380" cy="88" r="4" />
-                <circle cx="380" cy="150" r="4" />
-                <circle cx="380" cy="212" r="4" />
-                <circle cx="96" cy="150" r="4" />
-              </g>
-              <g class="hub-board-labels">
-                <text x="18" y="146">your key</text>
-                <text x="18" y="164">sk-live</text>
-                <text x="168" y="146">gateway</text>
-                <text x="168" y="164">/v1</text>
-                <text x="392" y="84">Anthropic</text>
-                <text x="392" y="146">OpenAI</text>
-                <text x="392" y="208">Gemini</text>
-              </g>
-            </svg>
-          </figure>
-        </div>
-      </section>
-
-      <!-- Specimen: overlaps the field -->
-      <section class="hub-specimen">
-        <div class="hub-specimen-panel">
-          <div class="hub-specimen-bar">
-            <div class="hub-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                :aria-selected="lang === 'curl'"
-                :class="{ 'is-on': lang === 'curl' }"
-                @click="lang = 'curl'"
-              >cURL</button>
-              <button
-                type="button"
-                role="tab"
-                :aria-selected="lang === 'python'"
-                :class="{ 'is-on': lang === 'python' }"
-                @click="lang = 'python'"
-              >Python</button>
+          <!-- Request-flow card -->
+          <aside class="lp-card lp-flow" :aria-label="t('home.features.unifiedGateway')">
+            <div class="lp-flow-head">
+              <span class="lp-dot lp-dot-live" aria-hidden="true"></span>
+              <code>POST /v1/messages</code>
+              <span class="lp-flow-code">200</span>
             </div>
-            <span class="hub-specimen-endpoint">{{ t('home.bench.status') }}</span>
-          </div>
 
-          <pre class="hub-code terminal-container"><code v-html="highlightedCode"></code></pre>
+            <div class="lp-flow-body">
+              <div class="lp-node">
+                <span class="lp-node-label">{{ t('home.steps.endpoint') }}</span>
+                <code class="lp-node-value">sk-live-••••</code>
+              </div>
 
-          <div class="hub-specimen-foot">
-            <p class="hub-specimen-note">{{ t('home.bench.caption') }}</p>
-            <button type="button" class="hub-copy" @click="copy(currentSnippet)">
-              {{ t('home.steps.copy') }}
-            </button>
-          </div>
+              <div class="lp-connector" aria-hidden="true"></div>
+
+              <div class="lp-node lp-node-gateway">
+                <img class="lp-node-mark" :src="siteLogo || '/logo.svg'" alt="" />
+                <span class="lp-node-name">{{ siteName }}</span>
+                <span class="lp-node-badge">/v1</span>
+              </div>
+
+              <div class="lp-connector" aria-hidden="true"></div>
+
+              <ul class="lp-lanes">
+                <li>
+                  <span class="lp-dot" style="--dot: #d97757" aria-hidden="true"></span>
+                  Anthropic
+                </li>
+                <li>
+                  <span class="lp-dot" style="--dot: #10a37f" aria-hidden="true"></span>
+                  OpenAI
+                </li>
+                <li>
+                  <span class="lp-dot" style="--dot: #4285f4" aria-hidden="true"></span>
+                  Gemini
+                </li>
+              </ul>
+            </div>
+          </aside>
         </div>
-      </section>
 
-      <!-- Capabilities -->
-      <section id="features" class="hub-features">
-        <div class="hub-features-inner">
-          <div class="hub-features-intro">
-            <h2>{{ t('home.featuresTitle') }}</h2>
-            <p>{{ t('home.featuresSubtitle') }}</p>
-          </div>
-
-          <ul class="hub-caps">
-            <li>
-              <h3>{{ t('home.features.unifiedGateway') }}</h3>
-              <p>{{ t('home.features.unifiedGatewayDesc') }}</p>
-            </li>
-            <li>
-              <h3>{{ t('home.features.multiAccount') }}</h3>
-              <p>{{ t('home.features.multiAccountDesc') }}</p>
-            </li>
-            <li>
-              <h3>{{ t('home.features.balanceQuota') }}</h3>
-              <p>{{ t('home.features.balanceQuotaDesc') }}</p>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- Integrate: a real sequence, so it is numbered -->
-      <section id="integrate" class="hub-steps">
-        <div class="hub-steps-inner">
-          <div class="hub-steps-intro">
-            <h2>{{ t('home.steps.title') }}</h2>
-            <p>{{ t('home.steps.subtitle') }}</p>
-
-            <div class="hub-endpoint">
-              <span class="hub-endpoint-label">{{ t('home.steps.endpoint') }}</span>
-              <code>{{ apiBase }}</code>
-              <button type="button" class="hub-copy hub-copy-dark" @click="copy(apiBase)">
+        <!-- Code window -->
+        <div class="lp-container">
+          <div class="lp-window">
+            <div class="lp-window-bar">
+              <span class="lp-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="lp-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  :aria-selected="lang === 'curl'"
+                  :class="{ 'is-on': lang === 'curl' }"
+                  @click="lang = 'curl'"
+                >cURL</button>
+                <button
+                  type="button"
+                  role="tab"
+                  :aria-selected="lang === 'python'"
+                  :class="{ 'is-on': lang === 'python' }"
+                  @click="lang = 'python'"
+                >Python</button>
+              </div>
+              <button type="button" class="lp-window-copy" @click="copy(currentSnippet)">
                 {{ t('home.steps.copy') }}
               </button>
             </div>
-            <p class="hub-endpoint-note">{{ t('home.steps.endpointNote') }}</p>
-          </div>
 
-          <ol class="hub-steps-list">
+            <pre class="lp-code terminal-container"><code v-html="highlightedCode"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features: bento -->
+      <section id="features" class="lp-section lp-section--muted">
+        <div class="lp-container">
+          <header class="lp-section-head">
+            <h2>{{ t('home.featuresTitle') }}</h2>
+            <p>{{ t('home.featuresSubtitle') }}</p>
+          </header>
+
+          <div class="lp-bento">
+            <article class="lp-card lp-card--pad lp-span-7">
+              <h3>{{ t('home.features.unifiedGateway') }}</h3>
+              <p>{{ t('home.features.unifiedGatewayDesc') }}</p>
+              <div class="lp-mini">
+                <span class="lp-chip">Anthropic</span>
+                <span class="lp-chip">OpenAI</span>
+                <span class="lp-chip">Gemini</span>
+                <span class="lp-mini-rail" aria-hidden="true"></span>
+                <span class="lp-chip lp-chip--solid">/v1</span>
+              </div>
+            </article>
+
+            <article class="lp-card lp-card--pad lp-span-5">
+              <h3>{{ t('home.features.multiAccount') }}</h3>
+              <p>{{ t('home.features.multiAccountDesc') }}</p>
+              <div class="lp-bars" aria-hidden="true">
+                <i style="--w: 92%"></i>
+                <i style="--w: 74%"></i>
+                <i style="--w: 58%"></i>
+                <i style="--w: 36%"></i>
+              </div>
+            </article>
+
+            <article class="lp-card lp-card--pad lp-span-12 lp-wide">
+              <div>
+                <h3>{{ t('home.features.balanceQuota') }}</h3>
+                <p>{{ t('home.features.balanceQuotaDesc') }}</p>
+              </div>
+              <div class="lp-spark" aria-hidden="true">
+                <i style="--h: 34%"></i>
+                <i style="--h: 52%"></i>
+                <i style="--h: 41%"></i>
+                <i style="--h: 66%"></i>
+                <i style="--h: 58%"></i>
+                <i style="--h: 82%"></i>
+                <i style="--h: 74%"></i>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Integrate -->
+      <section id="integrate" class="lp-section">
+        <div class="lp-container lp-split">
+          <header class="lp-split-head">
+            <h2>{{ t('home.steps.title') }}</h2>
+            <p>{{ t('home.steps.subtitle') }}</p>
+
+            <div class="lp-endpoint">
+              <code>{{ apiBase }}</code>
+              <button type="button" class="lp-endpoint-copy" @click="copy(apiBase)">
+                {{ t('home.steps.copy') }}
+              </button>
+            </div>
+            <p class="lp-note">{{ t('home.steps.endpointNote') }}</p>
+          </header>
+
+          <ol class="lp-steps">
             <li>
-              <h3>{{ t('home.steps.oneTitle') }}</h3>
-              <p>{{ t('home.steps.oneDesc') }}</p>
+              <span class="lp-step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M12 4v8m0 0 3.2-3.2M12 12 8.8 8.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="4" y="14" width="16" height="6" rx="2" />
+                </svg>
+              </span>
+              <div>
+                <h3>{{ t('home.steps.oneTitle') }}</h3>
+                <p>{{ t('home.steps.oneDesc') }}</p>
+              </div>
             </li>
             <li>
-              <h3>{{ t('home.steps.twoTitle') }}</h3>
-              <p>{{ t('home.steps.twoDesc') }}</p>
+              <span class="lp-step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="9" cy="9" r="5" />
+                  <path d="M13.2 13.2 20 20" stroke-linecap="round" />
+                </svg>
+              </span>
+              <div>
+                <h3>{{ t('home.steps.twoTitle') }}</h3>
+                <p>{{ t('home.steps.twoDesc') }}</p>
+              </div>
             </li>
             <li>
-              <h3>{{ t('home.steps.threeTitle') }}</h3>
-              <p>{{ t('home.steps.threeDesc') }}</p>
+              <span class="lp-step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M4 12h16M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <div>
+                <h3>{{ t('home.steps.threeTitle') }}</h3>
+                <p>{{ t('home.steps.threeDesc') }}</p>
+              </div>
             </li>
           </ol>
         </div>
       </section>
 
-      <!-- Compare: second field -->
-      <section id="compare" class="hub-compare">
-        <div class="hub-compare-inner">
-          <div class="hub-compare-intro">
+      <!-- Compare -->
+      <section id="compare" class="lp-section lp-section--muted">
+        <div class="lp-container">
+          <header class="lp-section-head">
             <h2>{{ t('home.comparison.title') }}</h2>
             <p>{{ t('home.comparison.subtitle') }}</p>
-          </div>
+          </header>
 
-          <div class="hub-table" role="table">
-            <div class="hub-tr hub-tr-head" role="row">
+          <div class="lp-card lp-table">
+            <div class="lp-tr lp-tr-head" role="row">
               <span role="columnheader">{{ t('home.comparison.headers.feature') }}</span>
               <span role="columnheader">{{ t('home.comparison.headers.official') }}</span>
-              <span role="columnheader" class="hub-us">{{ t('home.comparison.headers.us') }}</span>
+              <span role="columnheader" class="lp-us">{{ t('home.comparison.headers.us') }}</span>
             </div>
-            <div class="hub-tr" role="row">
+            <div class="lp-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.pricing.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.pricing.official') }}</span>
-              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.pricing.us') }}</span>
+              <span role="cell" class="lp-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.pricing.us') }}</span>
             </div>
-            <div class="hub-tr" role="row">
+            <div class="lp-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.models.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.models.official') }}</span>
-              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.models.us') }}</span>
+              <span role="cell" class="lp-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.models.us') }}</span>
             </div>
-            <div class="hub-tr" role="row">
+            <div class="lp-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.management.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.management.official') }}</span>
-              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.management.us') }}</span>
+              <span role="cell" class="lp-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.management.us') }}</span>
             </div>
-            <div class="hub-tr" role="row">
+            <div class="lp-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.stability.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.stability.official') }}</span>
-              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.stability.us') }}</span>
+              <span role="cell" class="lp-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.stability.us') }}</span>
             </div>
-            <div class="hub-tr" role="row">
+            <div class="lp-tr" role="row">
               <span role="cell">{{ t('home.comparison.items.control.feature') }}</span>
               <span role="cell">{{ t('home.comparison.items.control.official') }}</span>
-              <span role="cell" class="hub-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.control.us') }}</span>
+              <span role="cell" class="lp-us" :data-label="t('home.comparison.headers.us')">{{ t('home.comparison.items.control.us') }}</span>
             </div>
           </div>
         </div>
       </section>
 
       <!-- FAQ -->
-      <section id="faq" class="hub-faq">
-        <div class="hub-faq-inner">
-          <div class="hub-faq-intro">
+      <section id="faq" class="lp-section">
+        <div class="lp-container lp-split">
+          <header class="lp-split-head">
             <h2>{{ t('home.faq.title') }}</h2>
             <p>{{ t('home.faq.subtitle') }}</p>
-          </div>
+          </header>
 
-          <div class="hub-faq-list">
+          <div class="lp-card lp-faq">
             <details>
               <summary>{{ t('home.faq.q1') }}<span aria-hidden="true"></span></summary>
               <p>{{ t('home.faq.a1') }}</p>
@@ -336,33 +406,37 @@
       </section>
 
       <!-- Close -->
-      <section class="hub-close">
-        <div class="hub-close-inner">
-          <h2>{{ t('home.cta.title') }}</h2>
-          <p>{{ t('home.cta.description') }}</p>
-          <div class="hub-hero-actions">
-            <router-link class="hub-btn hub-btn-invert" :to="isAuthenticated ? dashboardPath : ctaPath">
-              {{ isAuthenticated ? t('home.goToDashboard') : t('home.cta.button') }}
-            </router-link>
-            <router-link class="hub-quiet-link" :to="isAuthenticated ? dashboardPath : '/login'">
-              {{ t('home.login') }}
-            </router-link>
+      <section class="lp-section lp-section--tight">
+        <div class="lp-container">
+          <div class="lp-card lp-cta">
+            <div>
+              <h2>{{ t('home.cta.title') }}</h2>
+              <p>{{ t('home.cta.description') }}</p>
+            </div>
+            <div class="lp-actions">
+              <router-link class="lp-btn" :to="isAuthenticated ? dashboardPath : ctaPath">
+                {{ isAuthenticated ? t('home.goToDashboard') : t('home.cta.button') }}
+              </router-link>
+              <router-link class="lp-btn lp-btn-ghost" :to="isAuthenticated ? dashboardPath : '/login'">
+                {{ t('home.login') }}
+              </router-link>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="hub-footer">
-      <div class="hub-footer-inner">
-        <div class="hub-footer-brand">
-          <router-link to="/" class="hub-brand hub-brand-footer">
-            <img class="hub-brand-mark" :src="siteLogo || '/logo.svg'" alt="" />
-            <span class="hub-brand-name">{{ siteName }}</span>
+    <footer class="lp-footer">
+      <div class="lp-container lp-footer-inner">
+        <div class="lp-footer-brand">
+          <router-link to="/" class="lp-brand">
+            <img class="lp-brand-mark" :src="siteLogo || '/logo.svg'" alt="" />
+            <span class="lp-brand-name">{{ siteName }}</span>
           </router-link>
           <p>{{ siteSubtitle }}</p>
         </div>
 
-        <nav class="hub-footer-links" aria-label="Footer">
+        <nav class="lp-footer-links" aria-label="Footer">
           <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer">{{ t('home.docs') }}</a>
           <a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="#features">{{ t('home.nav.features') }}</a>
@@ -370,14 +444,14 @@
         </nav>
       </div>
 
-      <div class="hub-footer-legal">
+      <div class="lp-container lp-footer-legal">
         <p>&copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}</p>
-        <p>sub2api · LGPL-3.0</p>
+        <p>Powered by sub2api · LGPL-3.0</p>
       </div>
     </footer>
 
-    <transition name="hub-fade">
-      <div v-if="toast" class="hub-toast" role="status">{{ toast }}</div>
+    <transition name="lp-fade">
+      <div v-if="toast" class="lp-toast" role="status">{{ toast }}</div>
     </transition>
   </div>
 </template>
@@ -512,7 +586,7 @@ const highlightedCode = computed(() => {
   TOKEN_RE.lastIndex = 0
   while ((match = TOKEN_RE.exec(raw)) !== null) {
     out += escapeHtml(raw.slice(last, match.index))
-    const cls = match[1] ? 'hub-tok-com' : match[2] ? 'hub-tok-str' : match[3] ? 'hub-tok-kw' : 'hub-tok-num'
+    const cls = match[1] ? 'lp-tok-com' : match[2] ? 'lp-tok-str' : match[3] ? 'lp-tok-kw' : 'lp-tok-num'
     out += `<span class="${cls}">${escapeHtml(match[0])}</span>`
     last = match.index + match[0].length
   }
@@ -570,668 +644,731 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* =========================================================
-   Vexlune Hub — "The Bus"
-   Electric-blue field, white panel, one switchboard.
-   Flat colour only: no gradients, no shadows, no glass.
+   Vexlune Hub — enterprise developer landing
+   Neutral surfaces, one low-saturation indigo accent,
+   12-column grid, 16px cards, 1px hairlines, soft shadows.
    ========================================================= */
-.hub {
-  --blue: #1b3bff;
-  --blue-deep: #1229c4;
-  --navy: #0a0f2c;
-  --white: #ffffff;
-  --tint: #eef0ff;
-  --slate: #4a4f6b;
-  --hair: #dfe3f4;
-  --ice: #e6eaff;
-  --key: #9db4ff;
+.lp {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f6;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.12);
+  --ink: #17171a;
+  --ink-2: #5b5b66;
+  --ink-3: #8a8a94;
+  --accent: #4b48c9;
+  --accent-soft: #eeeefb;
+  --positive: #0e7c66;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+  --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.07);
+  --r-card: 16px;
+  --r-control: 12px;
+  --r-chip: 8px;
 
-  --shell: 1280px;
-  --pad: clamp(20px, 5vw, 64px);
-  --gap: clamp(40px, 6vw, 96px);
+  --container: 1120px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --grid-gap: 24px;
 
   position: relative;
   min-height: 100vh;
-  background: var(--white);
-  color: var(--navy);
+  background: var(--bg);
+  color: var(--ink);
   color-scheme: light;
-  font-family: Helvetica, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-size: 17px;
-  line-height: 1.55;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 15.5px;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-.hub *,
-.hub *::before,
-.hub *::after { box-sizing: border-box; }
-.hub :where(h1, h2, h3, p, figure) { margin: 0; }
-.hub :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
-.hub a { color: inherit; text-decoration: none; }
-.hub button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-.hub pre, .hub code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.hub :focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 3px;
-  border-radius: 1px;
+.lp *,
+.lp *::before,
+.lp *::after { box-sizing: border-box; }
+.lp :where(h1, h2, h3, p) { margin: 0; }
+.lp :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.lp a { color: inherit; text-decoration: none; }
+.lp button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.lp code, .lp pre { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
+.lp :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
-.hub-hero :focus-visible,
-.hub-close :focus-visible,
-.hub-compare :focus-visible { outline-color: var(--white); }
 
-.hub-skip {
+.lp-skip {
   position: absolute;
   left: -9999px;
   top: 12px;
   padding: 10px 16px;
-  background: var(--navy);
-  color: var(--white);
-  z-index: 90;
+  background: var(--ink);
+  color: #ffffff;
+  border-radius: var(--r-control);
+  font-size: 13px;
+  z-index: 80;
 }
-.hub-skip:focus { left: 12px; }
+.lp-skip:focus { left: 12px; }
+
+.lp-container {
+  width: min(var(--container), 100% - var(--gutter) * 2);
+  margin-inline: auto;
+}
 
 /* ---------------- nav ---------------- */
-.hub-nav {
+.lp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.18s ease;
+}
+.lp-nav.is-stuck { border-bottom-color: var(--border); }
+
+.lp-nav-inner {
   display: flex;
   align-items: center;
-  gap: clamp(20px, 3vw, 48px);
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin-inline: auto;
-  padding-block: 22px;
+  gap: 28px;
+  height: 64px;
 }
 
-.hub-brand { display: inline-flex; align-items: center; gap: 10px; }
-.hub-brand-mark { width: 24px; height: 24px; object-fit: contain; display: block; }
-.hub-brand-name { font-size: 1rem; font-weight: 700; letter-spacing: -0.015em; }
+.lp-brand { display: inline-flex; align-items: center; gap: 10px; }
+.lp-brand-mark { width: 22px; height: 22px; object-fit: contain; display: block; }
+.lp-brand-name { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
 
-.hub-navlinks {
-  display: flex;
+.lp-navlinks { display: flex; align-items: center; gap: 24px; }
+.lp-navlinks a { font-size: 0.9rem; color: var(--ink-2); transition: color 0.15s ease; }
+.lp-navlinks a:hover { color: var(--ink); }
+
+.lp-navactions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.lp button.lp-lang { font-size: 0.82rem; color: var(--ink-2); padding: 6px; }
+.lp-lang:hover { color: var(--ink); }
+
+.lp-ghost {
+  display: inline-flex;
   align-items: center;
-  gap: clamp(16px, 2.2vw, 32px);
+  height: 36px;
+  padding: 0 12px;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  border-radius: var(--r-chip);
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
-.hub-navlinks a {
-  font-size: 0.95rem;
-  color: var(--slate);
-  padding-block: 6px;
-}
-.hub-navlinks a:hover { color: var(--blue); }
-
-.hub-navactions {
-  display: flex;
-  align-items: center;
-  gap: clamp(10px, 1.6vw, 22px);
-  margin-left: auto;
-}
-.hub-lang {
-  font-size: 0.82rem;
-  color: var(--slate);
-  padding: 6px 4px;
-}
-.hub-lang:hover { color: var(--blue); }
-.hub-signin { font-size: 0.95rem; color: var(--navy); }
-.hub-signin:hover { color: var(--blue); }
+.lp-ghost:hover { color: var(--ink); background: var(--surface-2); }
 
 /* ---------------- buttons ---------------- */
-.hub-btn {
+.lp-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 26px;
-  background: var(--blue);
-  color: var(--white);
-  font-size: 1rem;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 500;
+  border: 1px solid var(--ink);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.lp-btn:hover { background: #000; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16); transform: translateY(-1px); }
+.lp-btn:active { transform: translateY(0); box-shadow: none; }
+.lp-btn-sm { height: 36px; padding: 0 14px; font-size: 0.86rem; }
+
+.lp-btn-ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+.lp-btn-ghost:hover { background: var(--surface); border-color: var(--border-strong); box-shadow: var(--shadow-hover); }
+.lp a.lp-btn { color: #ffffff; }
+.lp a.lp-btn-ghost { color: var(--ink); }
+
+/* ---------------- hero ---------------- */
+.lp-hero { padding: clamp(56px, 7vw, 96px) 0 clamp(56px, 6vw, 80px); }
+
+.lp-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  align-items: center;
+}
+
+.lp-hero-copy {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lp-title {
+  font-size: clamp(2.5rem, 4.2vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   font-weight: 600;
-  border: 2px solid var(--blue);
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  color: var(--ink);
+  text-wrap: balance;
 }
-.hub-btn:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
-.hub a.hub-btn { color: var(--white); }
-.hub a.hub-btn-invert { color: var(--blue); }
-.hub a.hub-btn-invert:hover { color: var(--white); }
-.hub-btn-sm { min-height: 40px; padding: 0 16px; font-size: 0.9rem; }
+.lp-title span { display: block; }
 
-.hub-btn-invert {
-  background: var(--white);
-  color: var(--blue);
-  border-color: var(--white);
-}
-.hub-btn-invert:hover {
-  background: transparent;
-  color: var(--white);
-  border-color: var(--white);
+.lp-sub {
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 44ch;
 }
 
-.hub-quiet-link {
+.lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+.lp-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.lp-trust li { display: inline-flex; align-items: center; gap: 8px; }
+.lp-trust li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+/* ---------------- request-flow card ---------------- */
+.lp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.lp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--border-strong);
+}
+.lp-card--pad { padding: 24px; }
+
+.lp-flow { grid-column: 8 / span 5; padding: 20px; }
+
+.lp-flow-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.lp-flow-head code { font-size: 12.5px; color: var(--ink-2); margin-right: auto; }
+.lp-flow-code { color: var(--positive); font-weight: 500; }
+
+.lp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot, var(--border-strong));
+  flex: none;
+}
+.lp-dot-live { background: var(--positive); box-shadow: 0 0 0 3px rgba(14, 124, 102, 0.12); }
+
+.lp-flow-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-top: 18px;
+}
+.lp-connector {
+  align-self: center;
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+}
+
+.lp-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+.lp-node-label { font-size: 12.5px; color: var(--ink-3); }
+.lp-node-value { font-size: 12.5px; color: var(--ink-2); }
+
+.lp-node-gateway {
+  justify-content: flex-start;
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.lp-node-mark { width: 18px; height: 18px; object-fit: contain; }
+.lp-node-name { font-size: 13.5px; font-weight: 600; }
+.lp-node-badge {
+  margin-left: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.lp-lanes { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-lanes li {
   display: inline-flex;
   align-items: center;
-  min-height: 52px;
-  color: var(--ice);
-  font-size: 1rem;
-  border-bottom: 2px solid transparent;
-  padding-bottom: 2px;
-}
-.hub-quiet-link:hover { border-bottom-color: currentColor; }
-
-/* ---------------- hero field ---------------- */
-.hub-hero {
-  background: var(--blue);
-  color: var(--white);
-  padding: clamp(56px, 7vw, 96px) 0 clamp(200px, 22vw, 280px);
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-chip);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: var(--surface);
 }
 
-.hub-hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  gap: var(--gap);
-  align-items: center;
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin-inline: auto;
+/* ---------------- code window ---------------- */
+.lp-window {
+  margin-top: clamp(40px, 5vw, 64px);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0e0e10;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
 }
 
-.hub-hero-copy { display: flex; flex-direction: column; gap: 28px; }
-
-.hub-display span { display: block; }
-.hub-display {
-  font-size: clamp(2.6rem, 5.6vw, 5rem);
-  line-height: 0.99;
-  letter-spacing: -0.035em;
-  font-weight: 700;
-  max-width: 15ch;
-}
-
-.hub-lede {
-  max-width: 46ch;
-  color: var(--ice);
-  font-size: clamp(1rem, 1.2vw, 1.15rem);
-  line-height: 1.6;
-}
-
-.hub-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 28px;
-}
-
-/* ---------------- switchboard ---------------- */
-.hub-board {
-  justify-self: end;
-  width: min(100%, 620px);
-  color: var(--white);
-}
-.hub-board svg { width: 100%; height: auto; display: block; overflow: visible; }
-.hub-board-lines { stroke-width: 1.75; opacity: 0.95; }
-.hub-board-lines rect { fill: none; }
-.hub-board-nodes circle { fill: var(--white); }
-.hub-board-labels text {
-  fill: var(--ice);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 16px;
-  letter-spacing: 0.01em;
-}
-.hub-wire { cursor: default; transition: stroke-width 0.15s ease; }
-.hub-wire:hover { stroke-width: 3.5; }
-
-/* ---------------- specimen panel ---------------- */
-.hub-specimen {
-  width: min(1120px, 100% - var(--pad) * 2);
-  margin: -180px auto 0;
-  position: relative;
-  z-index: 2;
-}
-.hub-specimen-panel {
-  background: var(--white);
-  border: 2px solid var(--navy);
-  border-radius: 2px;
-}
-.hub-specimen-bar {
+.lp-window-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  padding: 10px 16px;
-  border-bottom: 2px solid var(--navy);
+  height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.hub-tabs { display: flex; gap: 6px; }
-.hub-tabs button {
-  min-height: 32px;
-  padding: 0 12px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--slate);
-  border: 2px solid transparent;
-}
-.hub-tabs button:hover { color: var(--navy); }
-.hub-tabs button.is-on {
-  color: var(--white);
-  background: var(--navy);
-}
-.hub-specimen-endpoint {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.78rem;
-  color: var(--slate);
-}
+.lp-traffic { display: flex; gap: 7px; }
+.lp-traffic i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.lp-traffic i:nth-child(1) { background: #ff5f57; }
+.lp-traffic i:nth-child(2) { background: #febc2e; }
+.lp-traffic i:nth-child(3) { background: #28c840; }
 
-.hub-code {
+.lp-tabs { display: flex; gap: 2px; }
+.lp-tabs button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.55);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.lp-tabs button:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+.lp-tabs button.is-on { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+
+.lp button.lp-window-copy {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.lp-window-copy:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+
+.lp-code {
   margin: 0;
-  padding: 22px 20px;
-  background: var(--navy);
-  color: #dfe3f4;
-  font-size: 13.5px;
-  line-height: 1.7;
+  padding: 20px 22px;
   overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #e6e6e6;
   tab-size: 2;
 }
-.hub-code code { white-space: pre; }
-.hub-tok-com { color: #7c84a8; }
-.hub-tok-str { color: #9fe3b6; }
-.hub-tok-kw { color: #9db4ff; }
-.hub-tok-num { color: #ffd48a; }
+.lp-code code { white-space: pre; }
+.lp-tok-com { color: #7c8199; }
+.lp-tok-str { color: #9fe3b6; }
+.lp-tok-kw { color: #a8b6ff; }
+.lp-tok-num { color: #ffd48a; }
 
-.hub-specimen-foot {
+/* ---------------- sections ---------------- */
+.lp-section { padding: clamp(64px, 8vw, 104px) 0; }
+.lp-section--muted { background: var(--surface-2); }
+.lp-section--tight { padding: clamp(40px, 5vw, 64px) 0 clamp(56px, 7vw, 88px); }
+
+.lp-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: clamp(32px, 4vw, 48px);
+  max-width: 56ch;
+}
+.lp-section-head h2,
+.lp-split-head h2 {
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.lp-section-head p,
+.lp-split-head p {
+  font-size: 16px;
+  color: var(--ink-2);
+  max-width: 52ch;
+}
+
+/* ---------------- bento ---------------- */
+.lp-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+}
+.lp-span-7 { grid-column: span 7; }
+.lp-span-5 { grid-column: span 5; }
+.lp-span-12 { grid-column: span 12; }
+
+.lp-bento h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.lp-bento p { margin-top: 8px; font-size: 15px; color: var(--ink-2); max-width: 46ch; }
+
+.lp-mini {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 16px;
+  gap: 8px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+  min-height: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
 }
-.hub-specimen-note { color: var(--slate); font-size: 0.92rem; }
-.hub-copy {
-  min-height: 34px;
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
   padding: 0 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--navy);
-  border: 2px solid var(--navy);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  border: 1px solid var(--border);
+  border-radius: var(--r-chip);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: var(--surface);
 }
-.hub-copy:hover { background: var(--navy); color: var(--white); }
-.hub-copy-dark { border-color: var(--navy); }
+.lp-chip--solid { color: var(--accent); border-color: transparent; background: var(--accent-soft); font-weight: 600; }
+.lp-mini-rail {
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  background: var(--border-strong);
+}
 
-/* ---------------- capabilities ---------------- */
-.hub-features { padding: clamp(72px, 9vw, 128px) 0; }
-.hub-features-inner {
+.lp-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.lp-bars i {
+  display: block;
+  width: var(--w);
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+}
+.lp-bars i:first-child { background: var(--accent); opacity: 0.85; }
+
+.lp-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.lp-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 96px;
+  padding-top: 8px;
+}
+.lp-spark i {
+  flex: 1;
+  height: var(--h);
+  border-radius: 6px 6px 2px 2px;
+  background: var(--accent-soft);
+}
+.lp-spark i:nth-last-child(2) { background: var(--accent); opacity: 0.8; }
+
+/* ---------------- split sections ---------------- */
+.lp-split {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--gap);
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin-inline: auto;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gap);
   align-items: start;
 }
-.hub-features-intro h2 {
-  font-size: clamp(1.9rem, 3.2vw, 3rem);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  font-weight: 700;
-}
-.hub-features-intro p {
-  margin-top: 18px;
-  max-width: 34ch;
-  color: var(--slate);
+.lp-split-head {
+  grid-column: 1 / span 4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.hub-features-intro h2, .hub-steps-intro h2, .hub-compare-intro h2, .hub-faq-intro h2 { text-wrap: balance; }
-
-.hub-caps { display: grid; gap: clamp(28px, 3.4vw, 44px); }
-.hub-caps h3 {
-  font-size: 1.28rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+.lp-endpoint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 8px 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  box-shadow: var(--shadow);
 }
-.hub-caps p {
-  margin-top: 8px;
-  max-width: 52ch;
-  color: var(--slate);
+.lp-endpoint code { font-size: 13px; color: var(--ink-2); flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.lp button.lp-endpoint-copy {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  transition: background-color 0.15s ease;
 }
+.lp-endpoint-copy:hover { background: #e4e4f8; }
+.lp-note { font-size: 13px; color: var(--ink-3); }
 
 /* ---------------- steps ---------------- */
-.hub-steps {
-  background: var(--tint);
-  padding: clamp(72px, 9vw, 128px) 0;
+.lp-steps {
+  grid-column: 6 / span 7;
+  display: flex;
+  flex-direction: column;
 }
-.hub-steps-inner {
+.lp-steps li {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--gap);
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin-inline: auto;
-  align-items: start;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
 }
-.hub-steps-intro h2 {
-  font-size: clamp(1.9rem, 3.2vw, 3rem);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+.lp-steps li:last-child { border-bottom: 1px solid var(--border); }
+.lp-step-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
-.hub-steps-intro > p {
-  margin-top: 16px;
-  max-width: 34ch;
-  color: var(--slate);
-}
+.lp-step-icon svg { width: 20px; height: 20px; }
+.lp-steps h3 { font-size: 16px; font-weight: 600; }
+.lp-steps p { margin-top: 4px; font-size: 15px; color: var(--ink-2); }
 
-.hub-endpoint {
+/* ---------------- table ---------------- */
+.lp-table { overflow: hidden; padding: 0; }
+.lp-tr {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.1fr) minmax(120px, 1fr) minmax(130px, 1.15fr);
+  gap: 16px;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 24px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--border);
+}
+.lp-tr:last-child { border-bottom: 0; }
+.lp-tr > span:first-child { color: var(--ink); }
+.lp-tr-head {
+  background: var(--surface-2);
+  font-size: 12.5px;
+  color: var(--ink-3);
+  min-height: 48px;
+}
+.lp-us {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+  align-self: stretch;
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 32px;
-  padding: 12px 14px;
-  background: var(--white);
-  border: 2px solid var(--navy);
-  border-radius: 2px;
-  flex-wrap: wrap;
+  margin: 0 -24px;
+  padding: 0 24px;
 }
-.hub-endpoint-label {
-  font-size: 0.82rem;
-  color: var(--slate);
-}
-.hub-endpoint code {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--navy);
-  margin-right: auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hub-endpoint-note { margin-top: 12px; font-size: 0.9rem; color: var(--slate); max-width: 40ch; }
-
-.hub-steps-list {
-  counter-reset: hubstep;
-  display: grid;
-  gap: clamp(24px, 3vw, 36px);
-}
-.hub-steps-list li {
-  counter-increment: hubstep;
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 8px 18px;
-}
-.hub-steps-list li::before {
-  content: counter(hubstep);
-  grid-row: span 2;
-  font-size: 2.6rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--blue);
-  font-variant-numeric: tabular-nums;
-}
-.hub-steps-list h3 { font-size: 1.16rem; font-weight: 700; letter-spacing: -0.012em; }
-.hub-steps-list p { color: var(--slate); max-width: 48ch; }
-
-/* ---------------- compare field ---------------- */
-.hub-compare {
-  background: var(--navy);
-  color: var(--white);
-  padding: clamp(72px, 9vw, 128px) 0;
-}
-.hub-compare-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: var(--gap);
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin-inline: auto;
-  align-items: start;
-}
-.hub-compare-intro h2 {
-  font-size: clamp(1.9rem, 3.2vw, 3rem);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  font-weight: 700;
-}
-.hub-compare-intro p {
-  margin-top: 16px;
-  color: rgba(255, 255, 255, 0.72);
-  max-width: 32ch;
-}
-
-.hub-table { display: grid; }
-.hub-tr {
-  display: grid;
-  grid-template-columns: minmax(110px, 1fr) minmax(110px, 1fr) minmax(130px, 1.15fr);
-  gap: 16px;
-  padding: 16px 14px;
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.72);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-}
-.hub-tr:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
-.hub-tr-head {
-  border-top: 0;
-  font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.55);
-}
-.hub-tr > span:first-child { color: rgba(255, 255, 255, 0.92); }
-.hub-us {
-  color: var(--white);
-  font-weight: 600;
-  background: rgba(27, 59, 255, 0.22);
-  padding-inline: 14px;
-  margin-inline: -14px;
-}
-.hub-tr-head .hub-us { font-weight: 600; color: var(--white); }
+.lp-tr-head .lp-us { color: var(--accent); font-weight: 500; }
 
 /* ---------------- faq ---------------- */
-.hub-faq { padding: clamp(72px, 9vw, 128px) 0; }
-.hub-faq-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: var(--gap);
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin-inline: auto;
-  align-items: start;
-}
-.hub-faq-intro h2 {
-  font-size: clamp(1.9rem, 3.2vw, 3rem);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  font-weight: 700;
-}
-.hub-faq-intro p { margin-top: 16px; color: var(--slate); max-width: 30ch; }
-
-.hub-faq-list { border-top: 1px solid var(--hair); }
-.hub-faq details { border-bottom: 1px solid var(--hair); }
-.hub-faq summary {
+.lp-faq { grid-column: 6 / span 7; padding: 4px 24px; }
+.lp-faq details { border-bottom: 1px solid var(--border); }
+.lp-faq details:last-child { border-bottom: 0; }
+.lp-faq summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 22px 2px;
+  gap: 20px;
+  padding: 18px 0;
   cursor: pointer;
-  font-size: 1.05rem;
-  font-weight: 600;
   list-style: none;
+  font-size: 16px;
+  font-weight: 500;
 }
-.hub-faq summary::-webkit-details-marker { display: none; }
-.hub-faq summary span {
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq summary span {
   position: relative;
   width: 14px;
   height: 14px;
   flex: none;
 }
-.hub-faq summary span::before,
-.hub-faq summary span::after {
+.lp-faq summary span::before,
+.lp-faq summary span::after {
   content: "";
   position: absolute;
-  left: 0;
+  left: 1px;
   top: 6px;
-  width: 14px;
-  height: 2px;
-  background: var(--blue);
-  transition: transform 0.16s ease;
+  width: 12px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--ink-3);
+  transition: transform 0.18s ease;
 }
-.hub-faq summary span::after { transform: rotate(90deg); }
-.hub-faq details[open] summary span::after { transform: rotate(0deg); }
-.hub-faq details p {
-  padding: 0 2px 24px;
-  max-width: 68ch;
-  color: var(--slate);
-}
+.lp-faq summary span::after { transform: rotate(90deg); }
+.lp-faq details[open] summary span::after { transform: rotate(0deg); }
+.lp-faq details p { padding: 0 0 18px; font-size: 15px; color: var(--ink-2); max-width: 64ch; }
 
-/* ---------------- close ---------------- */
-.hub-close {
-  background: var(--blue);
-  color: var(--white);
-  padding: clamp(64px, 8vw, 112px) 0;
+/* ---------------- cta ---------------- */
+.lp-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: clamp(28px, 4vw, 48px);
 }
-.hub-close-inner {
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: flex-start;
+.lp-cta h2 {
+  font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
-.hub-close h2 {
-  font-size: clamp(2rem, 4.2vw, 3.6rem);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  font-weight: 700;
-  max-width: 18ch;
-}
-.hub-close p { color: var(--ice); max-width: 46ch; }
+.lp-cta p { margin-top: 10px; font-size: 16px; color: var(--ink-2); max-width: 46ch; }
+.lp-cta .lp-actions { justify-content: flex-end; }
 
 /* ---------------- footer ---------------- */
-.hub-footer {
-  background: var(--navy);
-  color: var(--white);
-  padding: clamp(40px, 5vw, 64px) 0 28px;
+.lp-footer {
+  border-top: 1px solid var(--border);
+  padding: clamp(36px, 5vw, 56px) 0 24px;
+  background: var(--bg);
 }
-.hub-footer-inner {
+.lp-footer-inner {
   display: flex;
   justify-content: space-between;
   gap: 40px;
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin-inline: auto;
+  flex-wrap: wrap;
 }
-.hub-brand-footer { color: var(--white); }
-.hub-footer-brand p { margin-top: 12px; color: rgba(255, 255, 255, 0.62); max-width: 32ch; font-size: 0.95rem; }
-.hub-footer-links { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; }
-.hub-footer-links a { color: rgba(255, 255, 255, 0.82); font-size: 0.95rem; }
-.hub-footer-links a:hover { color: var(--white); }
-.hub-footer-legal {
+.lp-footer-brand { display: flex; flex-direction: column; gap: 10px; }
+.lp-footer-brand p { font-size: 13.5px; color: var(--ink-3); max-width: 34ch; }
+.lp-footer-links { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.lp-footer-links a { font-size: 13.5px; color: var(--ink-2); }
+.lp-footer-links a:hover { color: var(--ink); }
+.lp-footer-legal {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  width: min(var(--shell), 100% - var(--pad) * 2);
-  margin: 40px auto 0;
+  margin-top: 40px;
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.55);
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--ink-3);
 }
 
 /* ---------------- toast ---------------- */
-.hub-toast {
+.lp-toast {
   position: fixed;
   left: 50%;
   bottom: 28px;
   transform: translateX(-50%);
-  background: var(--navy);
-  color: var(--white);
-  font-size: 0.88rem;
-  padding: 10px 18px;
-  z-index: 70;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 13px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-hover);
+  z-index: 60;
 }
-.hub-fade-enter-active, .hub-fade-leave-active { transition: opacity 0.16s ease; }
-.hub-fade-enter-from, .hub-fade-leave-to { opacity: 0; }
+.lp-fade-enter-active, .lp-fade-leave-active { transition: opacity 0.16s ease; }
+.lp-fade-enter-from, .lp-fade-leave-to { opacity: 0; }
 
-/* ---------------- one page-load moment ---------------- */
+/* ---------------- motion ---------------- */
 @media (prefers-reduced-motion: no-preference) {
-  .hub-hero-copy > * {
-    animation: hub-in 0.62s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  .lp-hero-copy > * {
+    animation: lp-rise 0.45s cubic-bezier(0.2, 0, 0, 1) both;
   }
-  .hub-hero-copy > :nth-child(2) { animation-delay: 0.08s; }
-  .hub-hero-copy > :nth-child(3) { animation-delay: 0.16s; }
-
-  .hub-wire {
-    stroke-dasharray: 260;
-    stroke-dashoffset: 260;
-    animation: hub-draw 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.15s forwards;
-  }
-  .hub-wire:nth-of-type(2) { animation-delay: 0.3s; }
-  .hub-wire:nth-of-type(3) { animation-delay: 0.4s; }
-  .hub-wire:nth-of-type(4) { animation-delay: 0.5s; }
-  .hub-wire:nth-of-type(5) { animation-delay: 0.6s; }
+  .lp-hero-copy > :nth-child(2) { animation-delay: 0.06s; }
+  .lp-hero-copy > :nth-child(3) { animation-delay: 0.12s; }
+  .lp-hero-copy > :nth-child(4) { animation-delay: 0.18s; }
+  .lp-window { animation: lp-rise 0.5s cubic-bezier(0.2, 0, 0, 1) 0.2s both; }
 }
 
-@keyframes hub-in {
-  from { opacity: 0; transform: translateY(14px); }
+@keyframes lp-rise {
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
-}
-@keyframes hub-draw {
-  to { stroke-dashoffset: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub *,
-  .hub *::before,
-  .hub *::after {
+  .lp *,
+  .lp *::before,
+  .lp *::after {
     animation: none !important;
     transition: none !important;
   }
-  .hub-wire { stroke-dasharray: none; stroke-dashoffset: 0; }
 }
 
 /* ---------------- responsive ---------------- */
 @media (max-width: 1080px) {
-  .hub-hero-inner,
-  .hub-features-inner,
-  .hub-steps-inner,
-  .hub-compare-inner,
-  .hub-faq-inner { grid-template-columns: minmax(0, 1fr); }
-  .hub-board { justify-self: start; }
-  .hub-specimen { margin-top: -96px; }
+  .lp-hero-copy { grid-column: 1 / span 12; }
+  .lp-flow { grid-column: 1 / span 12; }
+  .lp-span-7, .lp-span-5 { grid-column: span 12; }
+  .lp-wide { grid-template-columns: minmax(0, 1fr); }
+  .lp-split-head { grid-column: 1 / span 12; }
+  .lp-steps, .lp-faq { grid-column: 1 / span 12; }
+  .lp-cta { grid-template-columns: minmax(0, 1fr); }
+  .lp-cta .lp-actions { justify-content: flex-start; }
 }
 
 @media (max-width: 820px) {
-  .hub-navlinks a,
-  .hub-lang,
-  .hub-signin {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-inline: 8px;
-  }
-  .hub-navlinks { display: none; }
-  .hub-specimen { margin-top: -72px; }
-  .hub-specimen-foot { flex-direction: column; align-items: flex-start; }
+  .lp-navlinks { display: none; }
+  .lp-hide-sm { display: none; }
+  .lp-hero { padding-top: 40px; }
 }
 
 @media (max-width: 640px) {
-  .hub { font-size: 16px; }
-  .hub-nav { padding-block: 16px; gap: 12px; }
-  .hub-signin { display: none; }
-  .hub-hero { padding-bottom: 140px; }
-  .hub-hero-actions { gap: 16px; }
-  .hub-hero-actions .hub-btn { width: 100%; }
-  .hub-display { font-size: clamp(2.15rem, 9.4vw, 2.9rem); }
-  .hub-features-intro h2, .hub-steps-intro h2, .hub-compare-intro h2, .hub-faq-intro h2 { font-size: clamp(1.6rem, 7.4vw, 2rem); }
-  .hub-board svg text { font-size: 17px; }
-  .hub-specimen { width: calc(100% - var(--pad) * 2); margin-top: -64px; }
-  .hub-code { font-size: 10.5px; padding: 16px 14px; }
-  .hub-copy, .hub-tabs button, .hub-btn-sm { min-height: 44px; }
-  .hub-steps-list li { grid-template-columns: 48px minmax(0, 1fr); }
-  .hub-steps-list li::before { font-size: 2rem; }
-  .hub-tr {
+  .lp { font-size: 15px; }
+  .lp-hide-xs { display: none; }
+  .lp-title { font-size: 40px; }
+  .lp-sub { font-size: 16.5px; }
+  .lp-actions { gap: 10px; }
+  .lp-actions .lp-btn { width: 100%; }
+  .lp-window { margin-top: 32px; }
+  .lp-code { font-size: 10.5px; padding: 16px 14px; }
+  .lp-tr {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    padding: 16px 2px;
+    gap: 4px;
+    padding: 14px 16px;
+    min-height: 0;
   }
-  .hub-tr-head { display: none; }
-  .hub-us {
-    margin-inline: 0;
-    padding-inline: 10px;
-    border-left: 3px solid var(--blue);
+  .lp-tr-head { display: none; }
+  .lp-us {
+    margin: 6px 0 0;
+    padding: 4px 10px;
+    border-radius: 8px;
+    align-self: flex-start;
   }
-  .hub-us::before {
+  .lp-us::before {
     content: attr(data-label);
-    display: block;
-    font-size: 0.78rem;
+    margin-right: 6px;
+    color: var(--accent);
+    opacity: 0.75;
+    font-size: 12px;
     font-weight: 400;
-    color: rgba(255, 255, 255, 0.6);
-    margin-bottom: 2px;
   }
-  .hub-footer-inner { flex-direction: column; }
-  .hub-footer-legal { flex-direction: column; gap: 6px; }
+  .lp-faq { padding: 4px 16px; }
+  .lp-cta { padding: 24px; }
+  .lp-footer-inner { flex-direction: column; gap: 24px; }
+  .lp-footer-legal { flex-direction: column; gap: 6px; }
 }
 </style>

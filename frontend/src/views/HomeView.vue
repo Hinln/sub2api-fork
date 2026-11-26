@@ -533,8 +533,15 @@ const lang = ref<'curl' | 'python'>('curl')
 const toast = ref('')
 const scrolled = ref(false)
 const env = import.meta.env as Record<string, string | undefined>
-const apiOrigin = env.VITE_PUBLIC_API_BASE || (typeof window !== 'undefined' ? window.location.origin : '')
-const apiBase = `${apiOrigin}/v1`
+
+// The public API origin comes from the site settings first (admins configure it
+// in 站点设置 → API 基础地址), then the build-time env, then the current origin.
+const apiOrigin = computed(() => {
+  const configured = String(appStore.cachedPublicSettings?.api_base_url ?? '').trim()
+  if (configured) return configured.replace(/\/+$/, '')
+  return env.VITE_PUBLIC_API_BASE || (typeof window !== 'undefined' ? window.location.origin : '')
+})
+const apiBase = computed(() => `${apiOrigin.value}/v1`)
 
 const otherLocaleLabel = computed(() => (locale?.value === 'zh' ? 'EN' : '中文'))
 
@@ -544,9 +551,9 @@ async function toggleLocale() {
   window.location.reload()
 }
 
-const snippets: Record<'curl' | 'python', string> = {
+const snippets = computed<Record<'curl' | 'python', string>>(() => ({
   curl: `# Anthropic protocol
-curl ${apiBase}/messages \\
+curl ${apiBase.value}/messages \\
   -H "x-api-key: $SUB2API_KEY" \\
   -H "anthropic-version: 2023-06-01" \\
   -H "content-type: application/json" \\
@@ -558,7 +565,7 @@ curl ${apiBase}/messages \\
   python: `from anthropic import Anthropic
 
 client = Anthropic(
-    base_url="${apiOrigin}",
+    base_url="${apiOrigin.value}",
     api_key="sk-...",
 )
 
@@ -568,9 +575,9 @@ msg = client.messages.create(
     messages=[{"role": "user", "content": "Hello"}],
 )
 print(msg.content[0].text)`,
-}
+}))
 
-const currentSnippet = computed(() => snippets[lang.value])
+const currentSnippet = computed(() => snippets.value[lang.value])
 
 const TOKEN_RE = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(curl|from|import|print|client|msg)\b|(\b\d+\b)/gm
 

@@ -12,6 +12,10 @@
               {{ t('accountPool.title') }}
             </h1>
             <p class="mt-2 text-sm text-gray-500 dark:text-dark-400">{{ t('accountPool.subtitle') }}</p>
+            <p class="mt-2 flex items-start gap-1.5 text-xs text-gray-400 dark:text-dark-500">
+              <Icon name="shield" size="sm" class="mt-px shrink-0" />
+              <span>{{ t('accountPool.privacy') }}</span>
+            </p>
             <p v-if="summary" class="mt-1 text-xs text-gray-400">
               {{ t('accountPool.updatedAt', { time: updatedLabel }) }}
             </p>
@@ -69,7 +73,10 @@
               <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400">
                 <Icon :name="card.type === 'oauth' ? 'user' : 'key'" size="sm" :stroke-width="2" />
               </span>
-              <h2 class="text-sm font-semibold text-[#18201c] dark:text-white">{{ card.label }}</h2>
+              <div class="min-w-0">
+                <h2 class="text-sm font-semibold text-[#18201c] dark:text-white">{{ card.label }}</h2>
+                <p class="text-[11px] leading-4 text-gray-400 dark:text-dark-500">{{ card.note }}</p>
+              </div>
             </div>
             <span class="text-xs tabular-nums text-gray-400">{{ card.rate }}%</span>
           </div>
@@ -156,8 +163,6 @@
           </article>
         </div>
       </section>
-
-      <p class="px-1 text-xs text-gray-400 dark:text-dark-500">{{ t('accountPool.privacy') }}</p>
     </div>
   </AppLayout>
 </template>
@@ -236,8 +241,8 @@ const overviewCells = computed(() => [
 const typeCards = computed(() => {
   const types = summary.value?.types ?? []
   return [
-    { type: 'oauth', label: t('accountPool.oauthPool') },
-    { type: 'apikey', label: t('accountPool.apikeyPool') },
+    { type: 'oauth', label: t('accountPool.oauthPool'), note: t('accountPool.oauthPoolNote') },
+    { type: 'apikey', label: t('accountPool.apikeyPool'), note: t('accountPool.apikeyPoolNote') },
   ].map((meta) => {
     const stat = types.find((x) => x.type === meta.type) ?? { total: 0, available: 0, rate_limited: 0, errored: 0, paused: 0, concurrency: 0 }
     const rate = rateOf(stat.available, stat.total)

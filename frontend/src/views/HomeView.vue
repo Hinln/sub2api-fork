@@ -22,7 +22,7 @@
       <nav class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div class="flex min-w-0 flex-1 items-center gap-3">
           <img
-            :src="siteLogo || '/logo.svg'"
+            :src="siteLogo || '/logo.svg?v=2'"
             alt="Logo"
             class="h-9 w-9 shrink-0 rounded-lg object-contain"
           />
@@ -70,7 +70,7 @@
     <main class="flex min-w-0 flex-1 items-center justify-center px-4 py-16 sm:px-6">
       <div class="min-w-0 max-w-2xl text-center">
         <img
-          :src="siteLogo || '/logo.svg'"
+          :src="siteLogo || '/logo.svg?v=2'"
           alt="Logo"
           class="mx-auto mb-6 h-20 w-20 rounded-2xl object-contain"
         />
@@ -97,7 +97,7 @@
     <header class="lp-nav" :class="{ 'is-stuck': scrolled }">
       <div class="lp-container lp-nav-inner">
         <router-link to="/" class="lp-brand" :aria-label="siteName">
-          <img class="lp-brand-mark" :src="siteLogo || '/logo.svg'" alt="" />
+          <img class="lp-brand-mark" :src="siteLogo || '/logo.svg?v=2'" alt="" />
           <span class="lp-brand-name">{{ siteName }}</span>
         </router-link>
 
@@ -170,7 +170,7 @@
               <div class="lp-connector" aria-hidden="true"></div>
 
               <div class="lp-node lp-node-gateway">
-                <img class="lp-node-mark" :src="siteLogo || '/logo.svg'" alt="" />
+                <img class="lp-node-mark" :src="siteLogo || '/logo.svg?v=2'" alt="" />
                 <span class="lp-node-name">{{ siteName }}</span>
                 <span class="lp-node-badge">/v1</span>
               </div>
@@ -430,7 +430,7 @@
       <div class="lp-container lp-footer-inner">
         <div class="lp-footer-brand">
           <router-link to="/" class="lp-brand">
-            <img class="lp-brand-mark" :src="siteLogo || '/logo.svg'" alt="" />
+            <img class="lp-brand-mark" :src="siteLogo || '/logo.svg?v=2'" alt="" />
             <span class="lp-brand-name">{{ siteName }}</span>
           </router-link>
           <p>{{ siteSubtitle }}</p>

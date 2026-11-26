@@ -25,7 +25,7 @@
           <div
             class="mb-4 inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-[#e4e7e0] bg-white shadow-sm"
           >
-            <img :src="siteLogo || '/logo.svg'" alt="Logo" class="h-full w-full object-contain" />
+            <img :src="siteLogo || '/logo.svg?v=2'" alt="Logo" class="h-full w-full object-contain" />
           </div>
           <h1 class="mb-1.5 text-[26px] font-bold tracking-tight text-[#18201c] dark:text-white">
             {{ siteName }}

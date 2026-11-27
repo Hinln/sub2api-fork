@@ -38,6 +38,9 @@ export default {
       status: '200 OK',
       latency: '1.24s'
     },
+    flow: {
+      key: 'API key'
+    },
     compat: {
       label: 'Works with the tools you already use',
       note: 'Anthropic and OpenAI protocols'

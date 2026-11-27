@@ -38,6 +38,9 @@ export default {
       status: '200 OK',
       latency: '1.24s'
     },
+    flow: {
+      key: 'API 密钥'
+    },
     compat: {
       label: '融入你熟悉的开发方式',
       note: 'Anthropic / OpenAI 双协议兼容'

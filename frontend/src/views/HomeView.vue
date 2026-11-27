@@ -163,8 +163,8 @@
 
             <div class="lp-flow-body">
               <div class="lp-node">
-                <span class="lp-node-label">{{ t('home.steps.endpoint') }}</span>
-                <code class="lp-node-value">sk-live-••••</code>
+                <span class="lp-node-label">{{ t('home.flow.key') }}</span>
+                <code class="lp-node-value">sk-••••••••</code>
               </div>
 
               <div class="lp-connector" aria-hidden="true"></div>
@@ -189,6 +189,10 @@
                 <li>
                   <span class="lp-dot" style="--dot: #4285f4" aria-hidden="true"></span>
                   Gemini
+                </li>
+                <li>
+                  <span class="lp-dot" style="--dot: #4d6bfe" aria-hidden="true"></span>
+                  DeepSeek
                 </li>
               </ul>
             </div>
@@ -905,7 +909,7 @@ onBeforeUnmount(() => {
   border-radius: var(--r-control);
   background: var(--surface);
 }
-.lp-node-label { font-size: 12.5px; color: var(--ink-3); }
+.lp-node-label { font-size: 12.5px; color: var(--ink-2); }
 .lp-node-value { font-size: 12.5px; color: var(--ink-2); }
 
 .lp-node-gateway {

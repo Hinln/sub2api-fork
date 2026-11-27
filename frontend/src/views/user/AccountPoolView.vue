@@ -56,7 +56,7 @@
 
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div v-for="cell in overviewCells" :key="cell.key" class="rounded-2xl bg-gray-50 p-3 dark:bg-dark-900/40">
-              <p class="text-[12.5px] text-gray-500 dark:text-dark-400">{{ cell.label }}</p>
+              <p class="text-[13px] text-gray-500 dark:text-dark-400">{{ cell.label }}</p>
               <p class="mt-1 text-xl font-bold tabular-nums" :class="cell.class">
                 {{ cell.value }}
               </p>
@@ -75,7 +75,7 @@
               </span>
               <div class="min-w-0">
                 <h2 class="text-sm font-semibold text-[#18201c] dark:text-white">{{ card.label }}</h2>
-                <p class="text-[12.5px] leading-4 text-gray-500 dark:text-dark-400">{{ card.note }}</p>
+                <p class="text-[13px] leading-4 text-gray-500 dark:text-dark-400">{{ card.note }}</p>
               </div>
             </div>
             <span class="text-[13px] tabular-nums text-gray-500 dark:text-dark-400">{{ card.rate }}%</span>
@@ -92,15 +92,15 @@
 
           <dl class="mt-4 grid grid-cols-3 gap-2 text-center">
             <div>
-              <dt class="text-[12.5px] text-gray-500 dark:text-dark-400">{{ t('accountPool.rateLimited') }}</dt>
+              <dt class="text-[13px] text-gray-500 dark:text-dark-400">{{ t('accountPool.rateLimited') }}</dt>
               <dd class="text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400">{{ card.rate_limited }}</dd>
             </div>
             <div>
-              <dt class="text-[12.5px] text-gray-500 dark:text-dark-400">{{ t('accountPool.errored') }}</dt>
+              <dt class="text-[13px] text-gray-500 dark:text-dark-400">{{ t('accountPool.errored') }}</dt>
               <dd class="text-sm font-semibold tabular-nums text-red-600 dark:text-red-400">{{ card.errored }}</dd>
             </div>
             <div>
-              <dt class="text-[12.5px] text-gray-500 dark:text-dark-400">{{ t('accountPool.concurrency') }}</dt>
+              <dt class="text-[13px] text-gray-500 dark:text-dark-400">{{ t('accountPool.concurrency') }}</dt>
               <dd class="text-sm font-semibold tabular-nums text-gray-700 dark:text-gray-200">{{ card.concurrency }}</dd>
             </div>
           </dl>
@@ -134,7 +134,7 @@
 
             <div class="mt-3 flex items-baseline gap-1.5">
               <span class="text-2xl font-bold leading-none tabular-nums text-[#18201c] dark:text-white">{{ p.available }}</span>
-              <span class="text-[12.5px] text-gray-500 dark:text-dark-400">/ {{ p.total }}</span>
+              <span class="text-[13px] text-gray-500 dark:text-dark-400">/ {{ p.total }}</span>
             </div>
 
             <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-dark-700">
@@ -144,7 +144,7 @@
             <ul class="mt-4 space-y-1.5">
               <li v-for="st in p.types" :key="st.type" class="flex items-center justify-between text-[13px]">
                 <span class="flex items-center gap-1.5 text-gray-500 dark:text-dark-400">
-                  <span class="rounded bg-gray-100 px-1.5 py-0.5 text-[11.5px] font-medium text-gray-600 dark:bg-dark-700 dark:text-gray-300">
+                  <span class="rounded bg-gray-100 px-1.5 py-0.5 text-[12px] font-medium text-gray-600 dark:bg-dark-700 dark:text-gray-300">
                     {{ st.type === 'oauth' ? t('accountPool.typeOauth') : t('accountPool.typeApikey') }}
                   </span>
                 </span>
@@ -156,7 +156,7 @@
               </li>
             </ul>
 
-            <div class="mt-3 flex items-center gap-3 border-t border-gray-100 pt-2.5 text-[12.5px] text-gray-500 dark:text-dark-400 dark:border-dark-700">
+            <div class="mt-3 flex items-center gap-3 border-t border-gray-100 pt-2.5 text-[13px] text-gray-500 dark:text-dark-400 dark:border-dark-700">
               <span>{{ t('accountPool.errored') }} {{ p.errored }}</span>
               <span>{{ t('accountPool.concurrency') }} {{ p.concurrency }}</span>
             </div>

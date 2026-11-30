@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -101,6 +102,13 @@ func (s *FrontendServer) Middleware() gin.HandlerFunc {
 
 		// For index.html or SPA routes, serve with injected settings
 		if cleanPath == "index.html" || !s.fileExists(cleanPath) {
+			// A missing static file must be a real 404; the SPA shell would
+			// otherwise answer every unknown path with 200.
+			if cleanPath != "index.html" && looksLikeStaticFile(cleanPath) {
+				c.String(http.StatusNotFound, "Not Found")
+				c.Abort()
+				return
+			}
 			s.serveIndexHTML(c)
 			return
 		}
@@ -340,8 +348,29 @@ func ServeEmbeddedFrontend() gin.HandlerFunc {
 			return
 		}
 
+		// A missing static file (sitemap.xml, robots.txt, a stale hashed asset)
+		// must not be answered with the SPA shell: doing so turns every unknown
+		// path into a 200 and lets crawlers index unlimited soft 404s.
+		if looksLikeStaticFile(cleanPath) {
+			c.String(http.StatusNotFound, "Not Found")
+			c.Abort()
+			return
+		}
+
 		serveIndexHTML(c, distFS)
 	}
+}
+
+// looksLikeStaticFile reports whether the request targets a file rather than an
+// application route, based on its extension.
+func looksLikeStaticFile(p string) bool {
+	switch strings.ToLower(path.Ext(p)) {
+	case ".xml", ".txt", ".json", ".map", ".webmanifest", ".ico",
+		".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif",
+		".woff", ".woff2", ".ttf", ".otf", ".pdf", ".css", ".js", ".mjs":
+		return true
+	}
+	return false
 }
 
 // tryServeOverrideFile is a standalone version of tryServeOverride for legacy usage.

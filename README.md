@@ -18,6 +18,33 @@ English | [中文](README_CN.md) | [日本語](README_JA.md)
 
 </div>
 
+---
+
+## 🍴 Fork notice
+
+This repository is a **modified fork** of the upstream project, maintained for our own deployment.
+
+- **Upstream:** [Wei-Shaw/sub2api](https://github.com/Wei-Shaw/sub2api)
+- **Upstream version tracked here:** `v0.2.29` (tracked via merge commits on the default branch)
+- **License:** GNU Lesser General Public License v3.0 — see [LICENSE](LICENSE). Modifications in this fork are released under the same license.
+- **Affiliation:** this fork is **not** affiliated with, endorsed by, sponsored by, or an official reseller of the upstream authors.
+
+### What this fork changes
+
+Upstream releases are merged regularly (`git merge tag vX.Y.Z`). On top of that, this fork carries a small set of UI and operational changes:
+
+| Area | Change |
+| --- | --- |
+| Landing page | Rebuilt in a neutral light "developer tool" style; the API base URL is read from site settings; the request-flow card uses the real `sk-…` key format |
+| Admin console | Brand palette applied to the sidebar, dashboard KPI tiles and charts |
+| Public account pool | New page `/account-pool` backed by a read-only aggregate endpoint (no account names, credentials, groups or subscription details) |
+| Channel status | Request-duration P50 KPI and column; success rate shows `—` when the window has no requests |
+| Static assets | Missing static files return a real 404 instead of the SPA shell |
+
+Everything else is upstream code. The upstream documentation and notices below still apply unless stated otherwise.
+
+---
+
 ## ⚠️ Important Notice
 
 Please read the following carefully before using this project:

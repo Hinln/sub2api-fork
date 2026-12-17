@@ -2184,7 +2184,29 @@ func TestOpenAIWSNativeCompactionPreservedAcrossFailover(t *testing.T) {
 	}
 }
 
+func TestNativeAudioWebSocketRejectsUnverifiedAccountBeforeSend(t *testing.T) {
+	const audio = `{"type":"response.create","model":"gpt-6.3-astra","stream":false,"input":[{"role":"user","content":[{"type":"input_audio","audio_url":"data:audio/mpeg;base64,AA=="}]}]}`
+	for _, mode := range []string{service.OpenAIWSIngressModeDedicated, service.OpenAIWSIngressModePassthrough} {
+		t.Run(mode+"/first", func(t *testing.T) {
+			runOpenAIResponsesWebSocketUsageLogCase(t, openAIResponsesWSUsageLogCase{
+				firstPayload: audio, nativeAudio: true, ingressMode: mode,
+				firstFrameCloseExpected: true, closeStatus: coderws.StatusTryAgainLater,
+				closeReason: "verified native audio account",
+			})
+		})
+		t.Run(mode+"/later", func(t *testing.T) {
+			runOpenAIResponsesWebSocketUsageLogCase(t, openAIResponsesWSUsageLogCase{
+				firstPayload:  `{"type":"response.create","model":"gpt-6.3-astra","stream":false,"input":"hello"}`,
+				secondPayload: audio, nativeAudio: true, ingressMode: mode,
+				secondTurnCloseExpected: true, closeStatus: coderws.StatusTryAgainLater,
+				closeReason: "verified native audio account",
+			})
+		})
+	}
+}
+
 type openAIResponsesWSUsageLogCase struct {
+	nativeAudio            bool
 	simpleModeRejectAtRead int64
 	compositeResolver      *service.CompositeRouteResolver
 	accountPlatform        string
@@ -3320,6 +3342,9 @@ func runOpenAIResponsesWebSocketUsageLogCase(t *testing.T, tc openAIResponsesWSU
 	}
 
 	cfg := &config.Config{}
+	if tc.nativeAudio {
+		cfg.Gateway.NativeAudio = config.NativeAudioConfig{Enabled: true, GroupIDs: []int64{groupID}, TTLMinutes: 30}
+	}
 	cfg.RunMode = config.RunModeSimple
 	cfg.Default.RateMultiplier = 1
 	cfg.Security.URLAllowlist.Enabled = false

@@ -635,6 +635,7 @@ func (s *OpenAIGatewayService) proxyOpenAIWSHTTPBridgeTurn(
 		respBody, _ := io.ReadAll(io.LimitReader(resp.Body, openAIWSHTTPBridgeErrorBodyLimitBytes))
 		_ = resp.Body.Close()
 		markOpenAICyberPolicyEvent(c, respBody, resp.StatusCode, nil)
+		s.observeNativeAudioTurnFailure(ctx, account, getOpenAIGroupIDFromContext(c), payload, respBody, resp.StatusCode)
 		if resp.StatusCode == http.StatusBadRequest &&
 			extractUpstreamErrorCode(respBody) == openAIWSFallbackReasonInvalidEncryptedContent {
 			s.markOpenAIWSInvalidEncryptedContentLineageFromPayload(
@@ -853,6 +854,7 @@ func (s *OpenAIGatewayService) proxyOpenAIWSHTTPBridgeTurn(
 		}
 		if eventType == "error" || eventType == "response.failed" {
 			markOpenAICyberPolicyEvent(c, upstreamMessage, http.StatusOK, &usage)
+			s.observeNativeAudioTurnFailure(ctx, account, getOpenAIGroupIDFromContext(c), payload, upstreamMessage, http.StatusOK)
 		}
 		imageCounter.AddSSEData(upstreamMessage)
 

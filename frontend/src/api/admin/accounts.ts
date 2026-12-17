@@ -8,6 +8,7 @@ import type { OpenAIReferralRefreshResult, OpenAIReferralSendResult } from '@/ty
 import type {
   Account,
   AccountListItem,
+  NativeAudioState,
   CreateAccountRequest,
   UpdateAccountRequest,
   PaginatedResponse,
@@ -307,6 +308,13 @@ export async function testAccount(id: number): Promise<{
     message: string
     latency_ms?: number
   }>(`/admin/accounts/${id}/test`)
+  return data
+}
+
+export async function probeNativeAudio(id: number): Promise<NativeAudioState> {
+  const { data } = await apiClient.post<NativeAudioState>(`/admin/accounts/${id}/native-audio`, undefined, {
+    timeout: 60_000
+  })
   return data
 }
 
@@ -1165,6 +1173,7 @@ export const accountsAPI = {
   delete: deleteAccount,
   toggleStatus,
   testAccount,
+  probeNativeAudio,
   refreshCredentials,
   applyOAuthCredentials,
   getStats,

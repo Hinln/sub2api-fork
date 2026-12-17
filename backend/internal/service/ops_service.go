@@ -404,6 +404,19 @@ func SanitizeOpsErrorBodyForQueue(raw string) (string, bool) {
 // SanitizeOpsUpstreamErrorsForQueue bounds and serializes attempt-level data
 // before the entry can consume asynchronous queue capacity.
 func SanitizeOpsUpstreamErrorsForQueue(entry *OpsInsertErrorLogInput) error {
+	// These scalar fields can contain the same echoed payload as an attempt,
+	// including when no attempt-level error has been recorded.
+	if entry != nil {
+		entry.ErrorMessage = RedactAudioForLog(entry.ErrorMessage)
+		if entry.UpstreamErrorMessage != nil {
+			msg := RedactAudioForLog(*entry.UpstreamErrorMessage)
+			entry.UpstreamErrorMessage = &msg
+		}
+		if entry.UpstreamErrorDetail != nil {
+			detail := RedactAudioForLog(*entry.UpstreamErrorDetail)
+			entry.UpstreamErrorDetail = &detail
+		}
+	}
 	return sanitizeOpsUpstreamErrors(entry)
 }
 
@@ -512,6 +525,7 @@ func (s *OpsService) prepareErrorLogInput(ctx context.Context, entry *OpsInsertE
 	}
 
 	// Sanitize + truncate error_body to avoid storing sensitive data.
+	entry.ErrorMessage = RedactAudioForLog(entry.ErrorMessage)
 	if strings.TrimSpace(entry.ErrorBody) != "" {
 		sanitized, _ := sanitizeErrorBodyForStorage(entry.ErrorBody, opsMaxStoredErrorBodyBytes)
 		entry.ErrorBody = sanitized
@@ -1118,6 +1132,8 @@ func sanitizeErrorBodyForStorage(raw string, maxBytes int) (sanitized string, tr
 	if raw == "" {
 		return "", false
 	}
+	// Check before JSON parsing or truncation, including SSE and partial JSON.
+	raw = RedactAudioForLog(raw)
 
 	// Prefer JSON-safe sanitization when possible.
 	if out, trunc, _ := sanitizeAndTrimJSONPayload([]byte(raw), maxBytes); out != "" {

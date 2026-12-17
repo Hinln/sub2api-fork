@@ -294,6 +294,13 @@
                 <span :class="['h-1.5 w-1.5 rounded-full', getOpenAICompactMeta(row)?.dotClass]" />
                 <span>{{ getOpenAICompactMeta(row)?.label }}</span>
               </div>
+              <OpenAINativeAudioCell
+                v-if="row.native_audio_eligible && row.platform === 'openai' && row.type === 'oauth' && !row.parent_account_id"
+                :key="row.id"
+                :account="row"
+                :probing="probingNativeAudio.has(row.id)"
+                @probe="handleProbeNativeAudio(row.id)"
+              />
             </div>
           </template>
           <template #cell-capacity="{ row }">
@@ -533,6 +540,7 @@ import AccountStatsModal from '@/components/admin/account/AccountStatsModal.vue'
 import ScheduledTestsPanel from '@/components/admin/account/ScheduledTestsPanel.vue'
 import type { SelectOption } from '@/components/common/Select.vue'
 import AccountStatusIndicator from '@/components/account/AccountStatusIndicator.vue'
+import OpenAINativeAudioCell from '@/components/account/OpenAINativeAudioCell.vue'
 import AccountUsageCell from '@/components/account/AccountUsageCell.vue'
 import AccountTodayStatsCell from '@/components/account/AccountTodayStatsCell.vue'
 import AccountGroupsCell from '@/components/account/AccountGroupsCell.vue'
@@ -666,6 +674,7 @@ const togglingSchedulable = ref<number | null>(null)
 const menu = reactive<{show:boolean, acc:Account|null, anchorRect:DOMRect|null}>({ show: false, acc: null, anchorRect: null })
 const exportingData = ref(false)
 const probingUpstreamBilling = reactive(new Set<number>())
+const probingNativeAudio = reactive(new Set<number>())
 const syncingUpstreamGroup = reactive(new Set<number>())
 const upstreamBillingProbeGloballyEnabled = ref<boolean | undefined>(undefined)
 const upstreamBillingNow = ref(Date.now())
@@ -1480,6 +1489,10 @@ const shouldReplaceAutoRefreshRow = (current: Account, next: Account) => {
     current.rate_limit_reset_at !== next.rate_limit_reset_at ||
     current.overload_until !== next.overload_until ||
     current.temp_unschedulable_until !== next.temp_unschedulable_until ||
+    current.native_audio_eligible !== next.native_audio_eligible ||
+    current.extra?.native_audio?.checked_at !== next.extra?.native_audio?.checked_at ||
+    current.extra?.native_audio?.status !== next.extra?.native_audio?.status ||
+    current.extra?.native_audio?.expires_at !== next.extra?.native_audio?.expires_at ||
     buildAccountUsageRefreshKey(current) !== buildAccountUsageRefreshKey(next) ||
     buildGrokUsageRefreshKey(current) !== buildGrokUsageRefreshKey(next)
   )
@@ -2303,6 +2316,25 @@ const patchAccountInList = (updatedAccount: Account) => {
   nextAccounts[index] = mergedAccount
   accounts.value = nextAccounts
   syncAccountRefs(mergedAccount)
+}
+const handleProbeNativeAudio = async (accountID: number) => {
+  if (probingNativeAudio.has(accountID)) return
+  probingNativeAudio.add(accountID)
+  try {
+    const snapshot = await adminAPI.accounts.probeNativeAudio(accountID)
+    const row = accounts.value.find(item => item.id === accountID)
+    if (!row?.native_audio_eligible || (row.extra?.native_audio?.checked_at ?? 0) > snapshot.checked_at) return
+    patchAccountInList({ ...row, extra: { ...row.extra, native_audio: snapshot } })
+    enterAutoRefreshSilentWindow()
+  } catch (error) {
+    const reason = (error as { reason?: string })?.reason
+    if (reason === 'NATIVE_AUDIO_BUSY') appStore.showWarning(t('admin.accounts.openai.nativeAudio.busy'))
+    else if (reason === 'NATIVE_AUDIO_NOT_READY') appStore.showWarning(t('admin.accounts.openai.nativeAudio.notReady'))
+    else if (reason === 'NATIVE_AUDIO_INELIGIBLE') appStore.showWarning(t('admin.accounts.openai.nativeAudio.ineligible'))
+    else appStore.showError(t('admin.accounts.openai.nativeAudio.failed'))
+  } finally {
+    probingNativeAudio.delete(accountID)
+  }
 }
 const patchUpstreamBillingSnapshot = (accountID: number, snapshot: UpstreamBillingProbeSnapshot) => {
   const account = accounts.value.find(item => item.id === accountID)

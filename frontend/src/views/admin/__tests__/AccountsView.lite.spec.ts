@@ -4,6 +4,7 @@ import { defineComponent } from 'vue'
 
 import AccountsView from '../AccountsView.vue'
 import AccountActionMenu from '@/components/admin/account/AccountActionMenu.vue'
+import OpenAINativeAudioCell from '@/components/account/OpenAINativeAudioCell.vue'
 
 const {
   listAccounts,
@@ -12,6 +13,7 @@ const {
   getBatchTodayStats,
   getBatchUsage,
   getUpstreamBillingProbeSettings,
+  probeNativeAudio,
   getAllProxies,
   getAllGroups,
   refreshCredentials,
@@ -26,6 +28,7 @@ const {
   getBatchTodayStats: vi.fn(),
   getBatchUsage: vi.fn(),
   getUpstreamBillingProbeSettings: vi.fn(),
+  probeNativeAudio: vi.fn(),
   getAllProxies: vi.fn(),
   getAllGroups: vi.fn(),
   refreshCredentials: vi.fn(),
@@ -44,6 +47,7 @@ vi.mock('@/api/admin', () => ({
       getBatchTodayStats,
       getBatchUsage,
       getUpstreamBillingProbeSettings,
+      probeNativeAudio,
       delete: vi.fn(),
       batchClearError: vi.fn(),
       batchRefresh: vi.fn(),
@@ -76,6 +80,7 @@ const DataTableStub = defineComponent({
     <div>
       <template v-if="!loading"><div v-for="row in data" :key="row.id" :data-account-name="row.name">
         <slot name="cell-name" :row="row" :value="row.name" />
+        <slot name="cell-platform_type" :row="row" />
         <slot name="cell-groups" :row="row" />
         <slot name="cell-usage" :row="row" />
         <slot name="cell-actions" :row="row" />
@@ -176,6 +181,7 @@ describe('admin AccountsView lite account list', () => {
     getBatchTodayStats.mockReset().mockResolvedValue({ stats: {} })
     getBatchUsage.mockReset().mockResolvedValue({ usage: { '42': { five_hour: { utilization: 21 }, seven_day: { utilization: 31 } } }, errors: {} })
     getUpstreamBillingProbeSettings.mockReset().mockResolvedValue({ enabled: true })
+    probeNativeAudio.mockReset()
     getAllProxies.mockReset().mockResolvedValue([])
     getAllGroups.mockReset().mockResolvedValue([{ id: 7, name: 'codex', platform: 'openai' }])
     refreshCredentials.mockReset()
@@ -342,6 +348,55 @@ describe('admin AccountsView lite account list', () => {
     await vi.advanceTimersByTimeAsync(6000)
     await flushPromises()
     expect(getBatchUsage).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
+  })
+
+  it('only probes eligible direct OAuth accounts on demand and updates the matching row once', async () => {
+    const eligible = { ...listRow, native_audio_eligible: true }
+    const items = [
+      eligible,
+      { ...listRow, id: 43 },
+      { ...eligible, id: 44, type: 'apikey' },
+      { ...eligible, id: 45, parent_account_id: 42 },
+      { ...eligible, id: 46, platform: 'anthropic' }
+    ]
+    listAccounts.mockResolvedValue({ items, total: items.length, page: 1, page_size: 20, pages: 1 })
+    let resolve!: (value: unknown) => void
+    probeNativeAudio.mockReturnValueOnce(new Promise(done => { resolve = done }))
+    const wrapper = mountView()
+    await flushPromises()
+    const cells = wrapper.findAllComponents(OpenAINativeAudioCell)
+    expect(cells).toHaveLength(1)
+    expect(cells[0].text()).toContain('nativeAudio.unknown')
+    expect(probeNativeAudio).not.toHaveBeenCalled()
+    cells[0].vm.$emit('probe')
+    cells[0].vm.$emit('probe')
+    await flushPromises()
+    expect(probeNativeAudio).toHaveBeenCalledTimes(1)
+    expect(probeNativeAudio).toHaveBeenCalledWith(42)
+    expect(cells[0].props('probing')).toBe(true)
+    const now = Math.floor(Date.now() / 1000)
+    resolve({ status: 'supported', checked_at: now, expires_at: now + 900, http_status: 200 })
+    await flushPromises()
+    expect(cells[0].text()).toContain('nativeAudio.supported')
+    expect(cells[0].props('probing')).toBe(false)
+    expect(getById).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('preserves the last audio result when the server declines a concurrent probe', async () => {
+    const native_audio = { status: 'unsupported', checked_at: Math.floor(Date.now() / 1000) - 60 }
+    const account = { ...listRow, native_audio_eligible: true, extra: { native_audio } }
+    listAccounts.mockResolvedValue({ items: [account], total: 1, page: 1, page_size: 20, pages: 1 })
+    probeNativeAudio.mockRejectedValueOnce({ reason: 'NATIVE_AUDIO_BUSY' })
+    const wrapper = mountView()
+    await flushPromises()
+    const cell = wrapper.getComponent(OpenAINativeAudioCell)
+    cell.vm.$emit('probe')
+    await flushPromises()
+    expect(showWarning).toHaveBeenCalledWith('admin.accounts.openai.nativeAudio.busy')
+    expect(cell.text()).toContain('nativeAudio.unsupported')
+    expect(cell.props('probing')).toBe(false)
     wrapper.unmount()
   })
 

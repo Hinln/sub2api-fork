@@ -3,6 +3,7 @@
 package handler
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -97,4 +98,19 @@ func TestLogRequestBodyParseFailure_NilLoggerNoPanic(t *testing.T) {
 	require.NotPanics(t, func() {
 		logRequestBodyParseFailure(nil, []byte(`{`), nil)
 	})
+}
+
+func TestLogRequestBodyParseFailure_OmitsAudioSnippets(t *testing.T) {
+	for _, size := range []int{0, 512, 1 << 20} {
+		log, logs := newObservedLogger(t)
+		body := []byte(`{"text":"` + strings.Repeat("x", size) +
+			`","audio_url":"data:audio/mpeg;base64,` + strings.Repeat("A", size) + "U0VDUkVU")
+		logRequestBodyParseFailure(log, body, errors.New("bad input U0VDUkVU"))
+		fields := loggedFields(t, logs)
+		require.Equal(t, len(body), fields["body_len"])
+		require.NotContains(t, fields, "body_head")
+		require.NotContains(t, fields, "body_tail")
+		require.NotContains(t, fields["error"], "U0VDUkVU")
+		require.Contains(t, fields["error"], "invalid json")
+	}
 }

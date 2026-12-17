@@ -253,7 +253,7 @@ func WorkingLeaseFromContext(ctx context.Context) *WorkingLease {
 	return lease
 }
 
-// AddReadBytes reserves delta bytes for an in-flight MCP response buffer.
+// AddReadBytes reserves bytes for an in-flight MCP response or audio decode scratch.
 func (l *WorkingLease) AddReadBytes(delta int64) error {
 	if l == nil || l.store == nil || delta <= 0 {
 		return nil
@@ -297,8 +297,8 @@ func (l *WorkingLease) ClearReadBytes() {
 	}
 }
 
-// AddFrameBytes reserves delta bytes for decoded frame data-URL strings before
-// allocating them (independent of any still-live MCP read buffer).
+// AddFrameBytes reserves bytes for frame and audio data-URL strings before
+// allocating them (independent of any still-live read buffer).
 func (l *WorkingLease) AddFrameBytes(delta int64) error {
 	if l == nil || l.store == nil || delta <= 0 {
 		return nil
@@ -1321,8 +1321,34 @@ func ValidateMP4(data []byte) error {
 	if mdatCount == 0 {
 		return errors.New("missing mdat box")
 	}
-	hasVideo := false
-	errVideo := childBoxes(moov, func(trak mp4Box) error {
+	hasVideo, errVideo := hasTrack(moov, "vide")
+	if errVideo != nil {
+		return errVideo
+	}
+	if !hasVideo {
+		return errors.New("missing video track")
+	}
+	return nil
+}
+
+// HasAudioTrack checks a previously validated staged MP4 for an audio handler.
+// Inspect the box hierarchy rather than matching "soun" in media or metadata.
+func HasAudioTrack(data []byte) bool {
+	var found bool
+	err := childBoxes(data, func(box mp4Box) error {
+		if box.typ != "moov" {
+			return nil
+		}
+		var err error
+		found, err = hasTrack(box.body, "soun")
+		return err
+	})
+	return err == nil && found
+}
+
+func hasTrack(moov []byte, kind string) (bool, error) {
+	found := false
+	err := childBoxes(moov, func(trak mp4Box) error {
 		if trak.typ != "trak" {
 			return nil
 		}
@@ -1331,18 +1357,12 @@ func ValidateMP4(data []byte) error {
 				return nil
 			}
 			return childBoxes(mdia.body, func(hdlr mp4Box) error {
-				if hdlr.typ == "hdlr" && len(hdlr.body) >= 12 && string(hdlr.body[8:12]) == "vide" {
-					hasVideo = true
+				if hdlr.typ == "hdlr" && len(hdlr.body) >= 12 && string(hdlr.body[8:12]) == kind {
+					found = true
 				}
 				return nil
 			})
 		})
 	})
-	if errVideo != nil {
-		return errVideo
-	}
-	if !hasVideo {
-		return errors.New("missing video track")
-	}
-	return nil
+	return found, err
 }

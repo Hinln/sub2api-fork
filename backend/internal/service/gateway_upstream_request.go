@@ -1022,7 +1022,7 @@ func truncateForLog(b []byte, maxBytes int) string {
 	// 保持一行，避免污染日志格式
 	s = strings.ReplaceAll(s, "\n", "\\n")
 	s = strings.ReplaceAll(s, "\r", "\\r")
-	return s
+	return RedactAudioForLog(s)
 }
 
 // buildCustomRelayURL 构建自定义中继转发 URL

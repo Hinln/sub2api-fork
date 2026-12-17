@@ -790,13 +790,13 @@ func (s *OpenAIGatewayService) forwardOpenAICodexVideoRead(
 			if hit, code, cyberMsg := detectOpenAICyberPolicy(errBody); hit {
 				MarkOpsCyberPolicy(c, CyberPolicyMark{
 					Code:           code,
-					Message:        cyberMsg,
-					Body:           truncateString(string(errBody), 4096),
+					Message:        RedactAudioForLog(cyberMsg),
+					Body:           RedactAudioForLog(truncateString(string(errBody), 4096)),
 					UpstreamStatus: resp.StatusCode,
 					UpstreamInTok:  consumedUsage.InputTokens,
 					UpstreamOutTok: consumedUsage.OutputTokens,
 				})
-				setOpsUpstreamError(c, resp.StatusCode, cyberMsg, truncateString(string(errBody), 2048))
+				setOpsUpstreamError(c, resp.StatusCode, cyberMsg, RedactAudioForLog(truncateString(string(errBody), 2048)))
 				lastRespHeader = resp.Header.Clone()
 				lastRequestID = resp.Header.Get("x-request-id")
 				if ctx.Err() == nil && c != nil && c.Writer != nil && !c.Writer.Written() {
@@ -812,6 +812,9 @@ func (s *OpenAIGatewayService) forwardOpenAICodexVideoRead(
 				return nil, openaivideo.NewPostUploadStatusError(resp.StatusCode)
 			}
 			upstreamMsg := sanitizeUpstreamErrorMessage(strings.TrimSpace(extractUpstreamErrorMessage(errBody)))
+			if videoTurn.HasAudio() {
+				s.ObserveNativeAudioError(ctx, account, resp.StatusCode, upstreamMsg)
+			}
 			setOpsUpstreamError(c, resp.StatusCode, upstreamMsg, "")
 			appendOpsUpstreamError(c, OpsUpstreamErrorEvent{
 				ProxyID:            opsUpstreamProxyID(account),
@@ -1583,13 +1586,13 @@ func (s *OpenAIGatewayService) extractOpenAIVideoTurnResponseJSON(
 				}
 				MarkOpsCyberPolicy(c, CyberPolicyMark{
 					Code:           code,
-					Message:        cyberMsg,
-					Body:           truncateString(string(terminalPayload), 4096),
+					Message:        RedactAudioForLog(cyberMsg),
+					Body:           RedactAudioForLog(truncateString(string(terminalPayload), 4096)),
 					UpstreamStatus: resp.StatusCode,
 					UpstreamInTok:  inTok,
 					UpstreamOutTok: outTok,
 				})
-				setOpsUpstreamError(c, http.StatusBadRequest, cyberMsg, truncateString(string(terminalPayload), 2048))
+				setOpsUpstreamError(c, http.StatusBadRequest, cyberMsg, RedactAudioForLog(truncateString(string(terminalPayload), 2048)))
 				if c != nil && (c.Request == nil || c.Request.Context().Err() == nil) && c.Writer != nil && !c.Writer.Written() {
 					responseheaders.WriteFilteredHeaders(c.Writer.Header(), resp.Header, s.responseHeaderFilter)
 					c.Writer.Header().Set("Content-Type", "application/json")
@@ -1609,6 +1612,9 @@ func (s *OpenAIGatewayService) extractOpenAIVideoTurnResponseJSON(
 				return nil, failedUsage, hasFailedUsage, observedTier, openaivideo.NewPostUploadStatusError(http.StatusBadRequest)
 			}
 			msg := extractOpenAISSEErrorMessage(terminalPayload)
+			if c != nil && c.Request != nil {
+				s.observeNativeAudioRejection(c.Request.Context(), account, http.StatusOK, msg)
+			}
 			if failoverErr := s.nonStreamingTerminalFailureFailover(c, resp, account, false, terminalType, terminalPayload, msg, mappedModel); failoverErr != nil {
 				return nil, failedUsage, hasFailedUsage, observedTier, openaivideo.NewPostUploadStatusError(failoverErr.StatusCode)
 			}
@@ -1702,6 +1708,9 @@ func (s *OpenAIGatewayService) writeOpenAIVideoLocalError(
 func (s *OpenAIGatewayService) writeOpenAIVideoPostUploadFailure(c *gin.Context, err error) error {
 	if modErr, ok := errors.AsType[openaivideo.ModerationError](err); ok {
 		return s.writeOpenAIVideoLocalError(c, modErr.StatusCode(), "content_policy_violation", modErr.Error(), modErr)
+	}
+	if audioErr, ok := errors.AsType[openaivideo.AudioUnavailableError](err); ok {
+		return s.writeOpenAIVideoLocalError(c, audioErr.StatusCode(), "server_error", audioErr.Error(), audioErr)
 	}
 	if memErr, ok := errors.AsType[openaivideo.MemoryLimitError](err); ok {
 		return s.writeOpenAIVideoLocalError(c, memErr.StatusCode(), "server_error", memErr.Error(), memErr)

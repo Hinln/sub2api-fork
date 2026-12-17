@@ -9,6 +9,9 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -417,9 +420,31 @@ func TestCodexVideoReadBridgeFeatureGatePrecedence(t *testing.T) {
 }
 
 func TestForwardOpenAICodexVideoReadFullLoop(t *testing.T) {
-	gin.SetMode(gin.TestMode)
+	testForwardVideoReadLoop(t, testVideoMP4Bytes(), "")
+}
 
-	videoBytes := testVideoMP4Bytes()
+func TestNativeAudioCodexVideoReadFullLoop(t *testing.T) {
+	ffmpeg, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		t.Skip("ffmpeg not available")
+	}
+	path := filepath.Join(t.TempDir(), "fixture.mp4")
+	out, err := exec.CommandContext(t.Context(), ffmpeg, "-nostdin", "-v", "error",
+		"-f", "lavfi", "-i", "color=c=blue:s=96x64:r=8:d=2", "-f", "lavfi", "-i", "sine=frequency=530:duration=2",
+		"-c:v", "mpeg4", "-c:a", "aac", "-movflags", "+faststart", path).CombinedOutput()
+	require.NoError(t, err, "%s", out)
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+	testForwardVideoReadLoop(t, data, ffmpeg)
+}
+
+func testForwardVideoReadLoop(t *testing.T, videoBytes []byte, ffmpeg string) {
+	t.Helper()
+	gin.SetMode(gin.TestMode)
+	model := "gpt-5.4"
+	if ffmpeg != "" {
+		model = NativeAudioModel
+	}
 	const stagedFileID = "file-aabbccddeeff001122334455"
 	const remoteFileID = "file_remote_codex_01"
 	var codexTurn int
@@ -454,7 +479,7 @@ func TestForwardOpenAICodexVideoReadFullLoop(t *testing.T) {
 			codexTurn++
 			if codexTurn == 1 {
 				sse := "event: response.completed\n" +
-					`data: {"type":"response.completed","response":{"id":"resp_turn_1","object":"response","status":"completed","model":"gpt-5.4","output":[{"id":"rs_1","type":"reasoning","encrypted_content":"enc_turn_1","summary":[{"type":"summary_text","text":"inspecting clip"}]},{"id":"fc_1","type":"function_call","call_id":"call_vr_1","name":"video_read","arguments":"{\"start\":0,\"end\":2,\"fps\":1}"}],"usage":{"input_tokens":110,"output_tokens":30,"total_tokens":140}}}` + "\n\n"
+					`data: {"type":"response.completed","response":{"id":"resp_turn_1","object":"response","status":"completed","model":"` + model + `","output":[{"id":"rs_1","type":"reasoning","encrypted_content":"enc_turn_1","summary":[{"type":"summary_text","text":"inspecting clip"}]},{"id":"fc_1","type":"function_call","call_id":"call_vr_1","name":"video_read","arguments":"{\"start\":0,\"end\":2,\"fps\":1}"}],"usage":{"input_tokens":110,"output_tokens":30,"total_tokens":140}}}` + "\n\n"
 				return &http.Response{
 					StatusCode: http.StatusOK,
 					Header: http.Header{
@@ -465,7 +490,7 @@ func TestForwardOpenAICodexVideoReadFullLoop(t *testing.T) {
 				}, nil
 			}
 			sse := "event: response.completed\n" +
-				`data: {"type":"response.completed","response":{"id":"resp_turn_2","object":"response","status":"completed","model":"gpt-5.4","output":[{"id":"rs_2","type":"reasoning","summary":[{"type":"summary_text","text":"analyzing extracted frames"}]},{"id":"msg_1","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"Two frames verified."}]}],"usage":{"input_tokens":240,"output_tokens":45,"total_tokens":285}}}` + "\n\n"
+				`data: {"type":"response.completed","response":{"id":"resp_turn_2","object":"response","status":"completed","model":"` + model + `","output":[{"id":"rs_2","type":"reasoning","summary":[{"type":"summary_text","text":"analyzing extracted frames"}]},{"id":"msg_1","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"Two frames verified."}]}],"usage":{"input_tokens":240,"output_tokens":45,"total_tokens":285}}}` + "\n\n"
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Header: http.Header{
@@ -544,7 +569,7 @@ func TestForwardOpenAICodexVideoReadFullLoop(t *testing.T) {
 			"access_token":       "oauth-secret-token",
 			"chatgpt_account_id": "acct_codex_77",
 			"model_mapping": map[string]any{
-				"custom-video-pro": "gpt-5.4-high",
+				"custom-video-pro": model + "-high",
 			},
 		},
 	}
@@ -568,6 +593,15 @@ func TestForwardOpenAICodexVideoReadFullLoop(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/v1/responses", bytes.NewReader(reqBody))
 	req.Header.Set("Content-Type", "application/json")
 	req = req.WithContext(openaivideo.WithFile(req.Context(), stagedFileID, videoBytes))
+	if ffmpeg != "" {
+		group := int64(15)
+		cfg.Gateway.NativeAudio = config.NativeAudioConfig{Enabled: true, GroupIDs: []int64{group}, VideoEnabled: true, FFmpegPath: ffmpeg, TTLMinutes: 30}
+		_, active := svc.WithNativeAudioRouting(req.Context(), &group, PlatformOpenAI, []byte(`{"model":"gpt-5.4"}`), true)
+		require.False(t, active, "legacy video must keep its frame-only route")
+		ctx, active := svc.WithNativeAudioRouting(req.Context(), &group, PlatformOpenAI, []byte(`{"model":"gpt-6.3-astra"}`), true)
+		require.True(t, active)
+		req = req.WithContext(ctx)
+	}
 	c.Request = req
 
 	result, err := svc.Forward(req.Context(), c, account, reqBody)
@@ -600,7 +634,7 @@ func TestForwardOpenAICodexVideoReadFullLoop(t *testing.T) {
 	// Request 3: Turn 1 Codex OAuth inference request.
 	require.Equal(t, chatgptCodexURL, reqs[3].url)
 	require.Equal(t, "chatgpt.com", reqs[3].host)
-	require.Equal(t, "gpt-5.4", gjson.GetBytes(reqs[3].body, "model").String())
+	require.Equal(t, model, gjson.GetBytes(reqs[3].body, "model").String())
 	require.False(t, gjson.GetBytes(reqs[3].body, "store").Bool())
 	require.True(t, gjson.GetBytes(reqs[3].body, "stream").Bool())
 	require.Equal(t, "function", gjson.GetBytes(reqs[3].body, "tools.0.type").String())
@@ -616,6 +650,11 @@ func TestForwardOpenAICodexVideoReadFullLoop(t *testing.T) {
 	require.Equal(t, chatgptCodexURL, reqs[8].url)
 	require.Contains(t, string(reqs[8].body), "enc_turn_1")
 	require.Contains(t, string(reqs[8].body), "data:image/png;base64,"+testVideoFrameBase64)
+
+	require.Equal(t, ffmpeg != "", HasOpenAIInputAudio(reqs[8].body))
+	require.Equal(t, ffmpeg != "", bytes.Contains(reqs[8].body, []byte("data:audio/mpeg;base64,")))
+	require.False(t, bytes.Contains(rec.Body.Bytes(), []byte("data:audio/")))
+	require.Equal(t, ffmpeg != "", gjson.GetBytes(rec.Body.Bytes(), "output.0.modalities.1").String() == "audio")
 
 	// Final client payload checks.
 	respBytes := rec.Body.Bytes()
@@ -634,7 +673,7 @@ func TestForwardOpenAICodexVideoReadFullLoop(t *testing.T) {
 	require.Equal(t, "req-turn-2", result.RequestID)
 	require.Equal(t, 350, result.Usage.InputTokens)
 	require.Equal(t, 75, result.Usage.OutputTokens)
-	require.Equal(t, "gpt-5.4", result.UpstreamResponseModel)
+	require.Equal(t, model, result.UpstreamResponseModel)
 	require.False(t, result.UpstreamResponseModelConflict)
 	require.False(t, result.Stream)
 }

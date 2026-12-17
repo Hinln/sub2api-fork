@@ -344,6 +344,16 @@ gateway:
   # 或账号 extra.codex_video_read_bridge 按「账号 -> 渠道 -> 全局」优先级覆写。
   # 暂存 MP4 仅驻留单实例进程内存（不落盘、不写 Redis），多副本部署需在负载均衡层按 Authorization 保持会话亲和。
   codex_video_read_bridge_enabled: false
+  # Native audio requires recent per-account probes. Probes consume upstream quota.
+  # 路由和自动探测独立开关，必须显式指定分组。可先仅启动探测，确认有通过的账号后再开路由。
+  native_audio:
+    enabled: false
+    group_ids: []
+    auto_probe: false
+    probe_interval_minutes: 15
+    ttl_minutes: 30
+    video_enabled: false  # requires video_read bridge and an FFmpeg build with MP3 encoding
+    ffmpeg_path: /usr/bin/ffmpeg
   # Optional: template file used to build the final top-level Codex `instructions`.
   # 可选：用于构建最终 Codex 顶层 `instructions` 的模板文件路径。
   #

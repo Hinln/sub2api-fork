@@ -9,6 +9,25 @@ import (
 	"github.com/Wei-Shaw/sub2api/internal/service"
 )
 
+func TestNativeAudioAccountListRedactsBindingAndStaleState(t *testing.T) {
+	a := &service.Account{
+		ID: 23, Platform: service.PlatformOpenAI, Type: service.AccountTypeOAuth,
+		Credentials: map[string]any{"chatgpt_account_id": "new-identity"},
+		Extra: map[string]any{service.NativeAudioExtraKey: map[string]any{
+			"status": "supported", "binding": "stale-identity", "checked_at": 100, "expires_at": 200, "http_status": 200,
+		}},
+	}
+	for _, account := range []*Account{AccountFromServiceShallow(a), AccountFromService(a)} {
+		item := AccountListItemFromAccount(account)
+		require.True(t, item.NativeAudioEligible)
+		require.Equal(t, service.NativeAudioState{Status: "unknown"}, item.Extra[service.NativeAudioExtraKey])
+		raw, err := json.Marshal(item)
+		require.NoError(t, err)
+		require.NotContains(t, string(raw), "stale-identity")
+	}
+	require.Contains(t, a.Extra[service.NativeAudioExtraKey], "binding")
+}
+
 func TestAccountFromServiceShallow_RedactsSensitiveCredentials(t *testing.T) {
 	src := &service.Account{
 		ID:       42,

@@ -272,6 +272,7 @@ func ProvideAccountTestService(
 	openAIGatewayService *OpenAIGatewayService,
 	settingService *SettingService,
 	pluginManager *PluginManager,
+	nativeAudioLocks LeaderLockCache,
 ) *AccountTestService {
 	service := NewAccountTestService(
 		accountRepo,
@@ -287,6 +288,7 @@ func ProvideAccountTestService(
 	service.SetOpenAIGatewayService(openAIGatewayService)
 	service.SetSettingService(settingService)
 	service.SetPluginManager(pluginManager)
+	service.nativeAudioLocks = nativeAudioLocks
 	return service
 }
 

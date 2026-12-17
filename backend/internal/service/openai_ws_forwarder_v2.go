@@ -671,6 +671,9 @@ readLoop:
 
 		if eventType == "error" || eventType == "response.failed" {
 			markOpenAICyberPolicyEvent(c, message, http.StatusOK, usage)
+			if _, ok := ctx.Value(nativeAudioKey{}).(nativeAudioRoute); ok {
+				s.observeNativeAudioRejection(ctx, account, http.StatusOK, extractOpenAISSEErrorMessage(message))
+			}
 		}
 
 		if eventType == "error" {

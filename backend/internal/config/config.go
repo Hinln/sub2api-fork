@@ -1120,7 +1120,8 @@ type GatewayConfig struct {
 	CodexImageGenerationBridgeEnabled bool `mapstructure:"codex_image_generation_bridge_enabled"`
 	// CodexVideoReadBridgeEnabled: 是否启用基于 OpenAI OAuth 的进程内内存 MP4 暂存（/v1/files）与 `/v1/responses` video_read 服务端桥接。
 	// 默认关闭（需显式开启）。暂存文件仅驻留当前实例内存（不落盘、不写入 Redis），多副本部署需在网关/负载均衡层按 Authorization 头保持副本亲和。
-	CodexVideoReadBridgeEnabled bool `mapstructure:"codex_video_read_bridge_enabled"`
+	CodexVideoReadBridgeEnabled bool              `mapstructure:"codex_video_read_bridge_enabled"`
+	NativeAudio                 NativeAudioConfig `mapstructure:"native_audio"`
 	// ForcedCodexInstructionsTemplateFile: 服务端强制附加到 Codex 顶层 instructions 的模板文件路径。
 	// 模板渲染后会直接覆盖最终 instructions；若需要保留客户端 system 转换结果，请在模板中显式引用 {{ .ExistingInstructions }}。
 	ForcedCodexInstructionsTemplateFile string `mapstructure:"forced_codex_instructions_template_file"`
@@ -2579,6 +2580,13 @@ func setDefaults() {
 	viper.SetDefault("gateway.disable_codex_originator_normalization", false)
 	viper.SetDefault("gateway.codex_image_generation_bridge_enabled", false)
 	viper.SetDefault("gateway.codex_video_read_bridge_enabled", false)
+	viper.SetDefault("gateway.native_audio.enabled", false)
+	viper.SetDefault("gateway.native_audio.group_ids", []int64{})
+	viper.SetDefault("gateway.native_audio.auto_probe", false)
+	viper.SetDefault("gateway.native_audio.probe_interval_minutes", 15)
+	viper.SetDefault("gateway.native_audio.ttl_minutes", 30)
+	viper.SetDefault("gateway.native_audio.video_enabled", false)
+	viper.SetDefault("gateway.native_audio.ffmpeg_path", "/usr/bin/ffmpeg")
 	viper.SetDefault("gateway.openai_passthrough_allow_timeout_headers", false)
 	viper.SetDefault("gateway.openai_compact_model", "gpt-5.5")
 	viper.SetDefault("gateway.live.max_session_duration_seconds", 3600)
@@ -2862,6 +2870,9 @@ func setEnvReachableDefaults() {
 }
 
 func (c *Config) Validate() error {
+	if err := c.Gateway.NativeAudio.validate(); err != nil {
+		return err
+	}
 	if c.Gateway.MinOutputTokens < 16 {
 		return fmt.Errorf("gateway.min_output_tokens must be at least 16")
 	}

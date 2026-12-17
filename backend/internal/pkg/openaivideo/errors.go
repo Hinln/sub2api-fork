@@ -112,6 +112,17 @@ func (MemoryLimitError) StatusCode() int       { return http.StatusServiceUnavai
 func (MemoryLimitError) IsRequestScoped() bool { return true }
 func (MemoryLimitError) IsRequestStop() bool   { return true }
 
+// AudioUnavailableError indicates a local extraction problem. It must not
+// affect upstream account health or trigger another upload.
+type AudioUnavailableError struct {
+	reason string
+}
+
+func (e AudioUnavailableError) Error() string       { return e.reason }
+func (AudioUnavailableError) StatusCode() int       { return http.StatusServiceUnavailable }
+func (AudioUnavailableError) IsRequestScoped() bool { return true }
+func (AudioUnavailableError) IsRequestStop() bool   { return true }
+
 // ModerationError reports that extracted video frames were blocked by content
 // moderation before being sent to inference.
 type ModerationError struct {
@@ -147,6 +158,9 @@ func IsAccountNeutralError(err error) bool {
 	if _, ok := errors.AsType[MemoryLimitError](err); ok {
 		return true
 	}
+	if _, ok := errors.AsType[AudioUnavailableError](err); ok {
+		return true
+	}
 	if _, ok := errors.AsType[TurnError](err); ok {
 		return true
 	}
@@ -164,6 +178,9 @@ func VideoFailure(ctx context.Context, err error) error {
 	}
 	if memErr, ok := errors.AsType[MemoryLimitError](err); ok {
 		return memErr
+	}
+	if audioErr, ok := errors.AsType[AudioUnavailableError](err); ok {
+		return audioErr
 	}
 	if local, ok := errors.AsType[TurnError](err); ok {
 		return local

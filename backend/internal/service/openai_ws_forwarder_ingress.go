@@ -1223,6 +1223,7 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 			}
 			if eventType == "error" || eventType == "response.failed" {
 				markOpenAICyberPolicyEvent(c, upstreamMessage, http.StatusOK, &usage)
+				s.observeNativeAudioTurnFailure(ctx, account, groupID, payload, upstreamMessage, http.StatusOK)
 			}
 			terminateOnRelayedError := false
 			if eventType == "error" {

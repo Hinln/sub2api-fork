@@ -596,6 +596,7 @@ func (s *OpenAIGatewayService) handleStreamingResponseWithReasoning(ctx context.
 					sawResponseFailed = true
 				}
 				failedMessage = extractOpenAISSEErrorMessage(dataBytes)
+				s.observeNativeAudioRejection(ctx, account, http.StatusOK, failedMessage)
 				if failedMessage == "" {
 					failedMessage = "Upstream response failed"
 				}
@@ -1986,6 +1987,9 @@ func (s *OpenAIGatewayService) handleSSEToJSON(resp *http.Response, c *gin.Conte
 	terminalType, terminalPayload, terminalOK := extractOpenAISSETerminalEvent(bodyText)
 	if terminalOK && (terminalType == "response.failed" || terminalType == "error") {
 		msg := extractOpenAISSEErrorMessage(terminalPayload)
+		if c != nil && c.Request != nil {
+			s.observeNativeAudioRejection(c.Request.Context(), account, http.StatusOK, msg)
+		}
 		if msg == "" {
 			msg = "Upstream compact response failed"
 		}

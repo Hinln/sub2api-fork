@@ -108,6 +108,16 @@ func stripCodexFingerprintSeedFromExtraUpdate(extra map[string]any) map[string]a
 	return stripped
 }
 
+// Only a typed observation from the probe service may update native audio.
+func withoutNativeAudioState(extra map[string]any) map[string]any {
+	if _, ok := extra[service.NativeAudioExtraKey]; !ok {
+		return extra
+	}
+	out := copyJSONMap(extra)
+	delete(out, service.NativeAudioExtraKey)
+	return out
+}
+
 // NewAccountRepository 创建账户仓储实例。
 // 这是对外暴露的构造函数，返回接口类型以便于依赖注入。
 func NewAccountRepository(client *dbent.Client, sqlDB *sql.DB, schedulerCache service.SchedulerCache) service.AccountRepository {
@@ -150,7 +160,7 @@ func createAccountRecord(ctx context.Context, client *dbent.Client, account *ser
 		SetPlatform(account.Platform).
 		SetType(account.Type).
 		SetCredentials(normalizeJSONMap(account.Credentials)).
-		SetExtra(normalizeJSONMap(account.Extra)).
+		SetExtra(normalizeJSONMap(withoutNativeAudioState(account.Extra))).
 		SetConcurrency(account.Concurrency).
 		SetPriority(account.Priority).
 		SetStatus(account.Status).
@@ -679,7 +689,8 @@ func lockAndMergeAccountProbeExtra(
 			extra -> 'opencode_go_usage_snapshot',
 			extra -> 'grok_observed_models',
 			extra -> 'upstream_model_metadata',
-			extra -> 'upstream_billing_group_sync_enabled'
+			extra -> 'upstream_billing_group_sync_enabled',
+			extra -> 'native_audio'
 		FROM accounts
 		WHERE id = $1 AND deleted_at IS NULL
 		FOR NO KEY UPDATE
@@ -711,6 +722,7 @@ func lockAndMergeAccountProbeExtra(
 		currentOpenCodeSnapshot        []byte
 		currentGrokObservedModels      []byte
 		currentUpstreamModelMetadata   []byte
+		currentNativeAudio             []byte
 	)
 	if err := rows.Scan(
 		&identityUnchanged,
@@ -728,6 +740,7 @@ func lockAndMergeAccountProbeExtra(
 		&currentGrokObservedModels,
 		&currentUpstreamModelMetadata,
 		&currentGroupSyncEnabled,
+		&currentNativeAudio,
 	); err != nil {
 		return nil, err
 	}
@@ -839,6 +852,7 @@ func lockAndMergeAccountProbeExtra(
 	for key, raw := range map[string][]byte{
 		"grok_observed_models":                currentGrokObservedModels,
 		service.UpstreamModelMetadataExtraKey: currentUpstreamModelMetadata,
+		service.NativeAudioExtraKey:           currentNativeAudio,
 	} {
 		delete(extra, key)
 		value, ok, err := decodeAccountExtraJSON(raw)
@@ -2883,6 +2897,10 @@ func (r *accountRepository) UpdateExtra(ctx context.Context, id int64, updates m
 		return scoped.UpdateExtra(ctx, id, updates)
 	}
 	updates = stripCodexFingerprintSeedFromExtraUpdate(updates)
+	_, audioUpdate := updates[service.NativeAudioExtraKey].(service.NativeAudioState)
+	if !audioUpdate {
+		updates = withoutNativeAudioState(updates)
+	}
 	if len(updates) == 0 {
 		return nil
 	}
@@ -2918,9 +2936,18 @@ func (r *accountRepository) UpdateExtra(ctx context.Context, id int64, updates m
 	if service.ShouldEnsureCodexFingerprintSeedForExtraUpdates(updates) {
 		extraExpression = ensureCodexFingerprintSeedSQL(extraExpression)
 	}
+	guard := ""
+	if audioUpdate {
+		// A probe can finish after a more recent user request. A live rejection
+		// wins ties in the same second. Compare as JSONB numbers, not strings.
+		guard = ` AND (extra #> '{native_audio,checked_at}' IS NULL
+           OR extra #> '{native_audio,checked_at}' < $1::jsonb #> '{native_audio,checked_at}'
+           OR (extra #> '{native_audio,checked_at}' = $1::jsonb #> '{native_audio,checked_at}'
+               AND $1::jsonb #>> '{native_audio,status}' = 'unsupported'))`
+	}
 	result, err := client.ExecContext(
 		ctx,
-		"UPDATE accounts SET extra = "+extraExpression+", updated_at = NOW() WHERE id = $2 AND deleted_at IS NULL",
+		"UPDATE accounts SET extra = "+extraExpression+", updated_at = NOW() WHERE id = $2 AND deleted_at IS NULL"+guard,
 		string(payload), id,
 	)
 
@@ -2933,6 +2960,9 @@ func (r *accountRepository) UpdateExtra(ctx context.Context, id int64, updates m
 		return err
 	}
 	if affected == 0 {
+		if audioUpdate {
+			return nil
+		}
 		return service.ErrAccountNotFound
 	}
 	if durableSchedulerChange {
@@ -3176,7 +3206,7 @@ func (r *accountRepository) BulkUpdate(ctx context.Context, ids []int64, updates
 	if len(ids) == 0 {
 		return 0, nil
 	}
-	updates.Extra = stripCodexFingerprintSeedFromExtraUpdate(updates.Extra)
+	updates.Extra = stripCodexFingerprintSeedFromExtraUpdate(withoutNativeAudioState(updates.Extra))
 
 	setClauses := make([]string, 0, 8)
 	args := make([]any, 0, 8)

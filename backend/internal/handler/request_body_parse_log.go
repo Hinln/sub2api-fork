@@ -25,6 +25,13 @@ func logRequestBodyParseFailure(reqLog *zap.Logger, body []byte, err error) {
 	if reqLog == nil {
 		return
 	}
+	if service.ContainsAudioPayloadForLog(body) {
+		// Either end of a partial body and a caller-supplied parse error can
+		// contain the raw audio. Only emit structural diagnostics here.
+		reqLog.Warn("parse request body failed", zap.Int("body_len", len(body)),
+			zap.Error(service.DescribeInvalidJSON(body)))
+		return
+	}
 	if err == nil {
 		err = service.DescribeInvalidJSON(body)
 	}

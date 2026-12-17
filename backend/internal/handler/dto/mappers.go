@@ -240,6 +240,9 @@ func AccountFromServiceShallow(a *service.Account) *Account {
 	}
 	redactedCreds, credsStatus := RedactCredentials(a.Credentials)
 	extra := redactAccountManagedExtra(a.Extra)
+	if _, ok := extra[service.NativeAudioExtraKey]; ok {
+		extra[service.NativeAudioExtraKey] = service.NativeAudioStatus(a)
+	}
 	var ollamaCloudUsage *service.OllamaCloudUsageState
 	// platform=ollama_cloud 一律下发 state：不合格账号（反代 base_url、oauth
 	// 类型）也要把 EligibleReason 送到前端用量格做可解释提示。legacy 宿主
@@ -253,6 +256,7 @@ func AccountFromServiceShallow(a *service.Account) *Account {
 		openCodeGoUsage = state
 	}
 	out := &Account{
+		NativeAudioEligible:     service.NativeAudioProbeEligible(a),
 		ID:                      a.ID,
 		Name:                    a.Name,
 		Notes:                   a.Notes,
@@ -470,7 +474,8 @@ func AccountListItemFromAccount(a *Account) *AccountListItem {
 		return nil
 	}
 	return &AccountListItem{
-		ID: a.ID, Name: a.Name, Notes: a.Notes, Platform: a.Platform, Type: a.Type,
+		NativeAudioEligible: a.NativeAudioEligible,
+		ID:                  a.ID, Name: a.Name, Notes: a.Notes, Platform: a.Platform, Type: a.Type,
 		Credentials: a.Credentials, CredentialsStatus: a.CredentialsStatus, Extra: a.Extra,
 		OllamaCloudUsage: a.OllamaCloudUsage, OpenCodeGoUsage: a.OpenCodeGoUsage,
 		ProxyID: a.ProxyID, ProxyFallbackOriginID: a.ProxyFallbackOriginID, ProxyFallbackOriginName: a.ProxyFallbackOriginName,

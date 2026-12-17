@@ -661,6 +661,10 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 	if videoHandled {
 		return
 	}
+	audioCtx, nativeAudio := h.gatewayService.WithNativeAudioRouting(c.Request.Context(), apiKey.GroupID, requestPlatform, forwardBody, videoRead)
+	if nativeAudio {
+		c.Request = c.Request.WithContext(audioCtx)
+	}
 
 	service.SetOpsLatencyMs(c, service.OpsAuthLatencyMsKey, time.Since(requestStart).Milliseconds())
 	routingStart := time.Now()
@@ -738,7 +742,7 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 	// 仅对 OpenAI 平台生效：Grok 生图走独立的 forwardGrokResponses 路径，不应被过滤。
 	// 复用前置权限与并发阶段在未修改 body 上确认的显式生图意图，避免大 tools 请求重复扫描。
 	// 该判断已排除 Codex 被动 image_gen namespace，避免 CC-only 账号被误过滤（#4476）。
-	needsResponses := nativeV2 || legacyCompact
+	needsResponses := nativeV2 || legacyCompact || nativeAudio
 	requiredCapability := openAIResponsesRequiredCapabilityForRequest(imageIntent, needsResponses, requestPlatform)
 	requiredTransport := service.OpenAIUpstreamTransportAny
 	if videoRead {
@@ -746,6 +750,7 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 		requiredTransport = service.OpenAIUpstreamTransportHTTPSSE
 	}
 	videoSkippedIncompatible := false
+	staleAudioSelections := 0
 	imageSizeRouted := imageIntent && requestPlatform == service.PlatformOpenAI
 	imageSize := ""
 	if imageSizeRouted {
@@ -803,6 +808,10 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 				zap.Error(openAICompatibleSelectionErrorForLog(err, requestPlatform)),
 				zap.Int("excluded_account_count", len(failedAccountIDs)),
 			)
+			if nativeAudio && lastFailoverErr == nil && !lastPolicyFailure.denied() {
+				h.handleStreamingAwareError(c, http.StatusServiceUnavailable, "native_audio_unavailable", service.NativeAudioUnavailableMessage, streamStarted)
+				return
+			}
 			if videoRead && lastFailoverErr == nil && videoSkippedIncompatible {
 				h.handleStreamingAwareError(c, http.StatusUnprocessableEntity, "invalid_request_error", openaivideo.ErrUnsupported.Error(), streamStarted)
 				return
@@ -852,6 +861,10 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 			return
 		}
 		if selection == nil || selection.Account == nil {
+			if nativeAudio {
+				h.handleStreamingAwareError(c, http.StatusServiceUnavailable, "native_audio_unavailable", service.NativeAudioUnavailableMessage, streamStarted)
+				return
+			}
 			cls := classifyNoAccountErrorFromGin(c, h.gatewayService, apiKey, reqModel, reqModel, requestPlatform)
 			if !cls.ModelNotFound {
 				markOpsRoutingCapacityLimited(c)
@@ -1023,6 +1036,20 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 		if isPoolAttempt {
 			attemptChannelBody = openAIModelMappedBody(poolPolicyBody, attemptPolicy.Mapping.Mapped, attemptPolicy.Mapping.MappedModel, h.gatewayService.ReplaceModelInBody)
 		}
+		if nativeAudio && !h.gatewayService.ConfirmNativeAudio(c.Request.Context(), account, gjson.GetBytes(attemptChannelBody, "model").String(), requireCompact) {
+			if accountReleaseFunc != nil {
+				accountReleaseFunc()
+			}
+			// No upstream request yet. A just-expired cache entry must not hide
+			// another verified account. Bound rechecks if the DB is unavailable.
+			if _, seen := failedAccountIDs[account.ID]; !seen && previousResponseID == "" && staleAudioSelections < 2 {
+				failedAccountIDs[account.ID] = struct{}{}
+				staleAudioSelections++
+				continue
+			}
+			h.handleStreamingAwareError(c, http.StatusServiceUnavailable, "native_audio_unavailable", service.NativeAudioUnavailableMessage, streamStarted)
+			return
+		}
 		attemptBody := h.deriveOpenAIForwardAttemptBody(reqLog, attemptChannelBody, account, &passthroughFailoverState)
 		var videoSlotErr error
 		result, err := func() (*service.OpenAIForwardResult, error) {
@@ -1163,10 +1190,12 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 					if c.Writer.Written() {
 						streamStarted = true
 					}
-					if failoverErr.ShouldReportAccountScheduleFailure() {
+					if !service.NativeAudioRejected(c.Request.Context()) && failoverErr.ShouldReportAccountScheduleFailure() {
 						h.gatewayService.ReportOpenAIAccountScheduleResult(account, openAIAccountScheduleModel(c, account, forwardModel, requireCompact, nil), false, nil, err)
 					}
-					if !failoverErr.ShouldRetryNextAccount() {
+					// After the first media-bearing attempt never replay a recording to a
+					// different upstream account, even on a transport failure.
+					if nativeAudio || !failoverErr.ShouldRetryNextAccount() {
 						h.handleFailoverExhausted(c, failoverErr, streamStarted)
 						return
 					}
@@ -1229,7 +1258,7 @@ func (h *OpenAIGatewayHandler) Responses(c *gin.Context) {
 					reqLog.Warn("openai.upstream_failover_switching", failoverSwitchFields...)
 					continue
 				}
-				if !shouldSkipOpenAIAccountFailureReport(c, err) {
+				if !service.NativeAudioRejected(c.Request.Context()) && !shouldSkipOpenAIAccountFailureReport(c, err) {
 					h.gatewayService.ReportOpenAIAccountScheduleResult(account, openAIAccountScheduleModel(c, account, forwardModel, requireCompact, result), false, nil, err)
 				}
 				upstreamErrorAlreadyCommunicated := openAIForwardErrorAlreadyCommunicated(c, writerSizeBeforeForward, err)
@@ -3413,6 +3442,10 @@ func (h *OpenAIGatewayHandler) ResponsesWebSocket(c *gin.Context) {
 	// 并按最新门复核当前账号（准入与计费同源），峰前建连保活不能让后续 turn
 	// 继续按建连时刻的谷价计费。生图意图只影响能力路由与图片计费，不关门。
 	// 建连时刻只用于选号/准入，不作为任何 turn 的计费定价时刻。
+	ctx, wsNativeAudio := h.gatewayService.WithNativeAudioRouting(ctx, apiKey.GroupID, requestPlatform, firstMessage, false)
+	if wsNativeAudio {
+		requiredCapability = service.OpenAIEndpointCapabilityResponses
+	}
 	wsPricingCtx, _ := h.gatewayService.WithOpenAIRequestPricingContext(ctx, apiKey.GroupID)
 	ctx = wsPricingCtx
 	wsPoolDenials := newCompositePoolPlatformDenials()
@@ -3449,6 +3482,8 @@ func (h *OpenAIGatewayHandler) ResponsesWebSocket(c *gin.Context) {
 			)
 			if lastFailoverErr != nil {
 				closeOpenAIWSFailoverExhausted(c, wsConn, lastFailoverErr)
+			} else if wsNativeAudio {
+				closeOpenAIClientWS(wsConn, coderws.StatusTryAgainLater, service.NativeAudioUnavailableMessage)
 			} else {
 				closeOpenAIClientWS(wsConn, coderws.StatusTryAgainLater, "no available account")
 			}
@@ -3457,6 +3492,8 @@ func (h *OpenAIGatewayHandler) ResponsesWebSocket(c *gin.Context) {
 		if selection == nil || selection.Account == nil {
 			if lastFailoverErr != nil {
 				closeOpenAIWSFailoverExhausted(c, wsConn, lastFailoverErr)
+			} else if wsNativeAudio {
+				closeOpenAIClientWS(wsConn, coderws.StatusTryAgainLater, service.NativeAudioUnavailableMessage)
 			} else {
 				closeOpenAIClientWS(wsConn, coderws.StatusTryAgainLater, "no available account")
 			}
@@ -3487,6 +3524,11 @@ func (h *OpenAIGatewayHandler) ResponsesWebSocket(c *gin.Context) {
 				wsSelectionCtx = retryCtx
 				continue
 			}
+		}
+		if wsNativeAudio && !h.gatewayService.ConfirmNativeAudio(ctx, account, wsForwardModel, false) {
+			releaseCompositePoolSelection(selection)
+			closeOpenAIClientWS(wsConn, coderws.StatusTryAgainLater, service.NativeAudioUnavailableMessage)
+			return
 		}
 		if strictPreviousResponseAffinity && !scheduleDecision.StickyPreviousHit {
 			if selection.ReleaseFunc != nil {
@@ -3629,6 +3671,8 @@ func (h *OpenAIGatewayHandler) ResponsesWebSocket(c *gin.Context) {
 		// Passthrough rejects overlapping response.create frames, so one immutable
 		// turn-tagged slot preserves the exact mapping used for the in-flight request.
 		var turnChannelMapping atomic.Pointer[openAIWSTurnChannelMappingSnapshot]
+		var audioOnConnection atomic.Bool
+		audioOnConnection.Store(wsNativeAudio)
 		turnChannelMapping.Store(&openAIWSTurnChannelMappingSnapshot{turn: 1, mapping: channelMappingWS})
 		// turn 级定价：首轮回退到 TurnStarted 的所属 turn 时刻；后续 turn 由
 		// BeforeTurn 重新冻结 pricingAt 并按最新门复核当前账号。
@@ -3693,6 +3737,15 @@ func (h *OpenAIGatewayHandler) ResponsesWebSocket(c *gin.Context) {
 				if decision := h.checkSecurityAuditStage(c, reqLog, apiKey, subject, service.ContentModerationProtocolOpenAIResponses, model, payload, "subsequent_turn"); decision != nil && !decision.AllowNextStage {
 					writeSecurityAuditWSError(ctx, wsConn, decision)
 					return service.NewOpenAIWSClientCloseError(securityAuditWSCloseStatus(decision), securityAuditWSCloseReason(decision), nil)
+				}
+				// A WS session is pinned. If audio first appears in a later
+				// turn, never move the user's recording behind their back.
+				if mediaCtx, hasAudio := h.gatewayService.WithNativeAudioRouting(wsAttemptCtx, apiKey.GroupID, requestPlatform, payload, false); hasAudio {
+					audioOnConnection.Store(true)
+					mapping, _ := h.gatewayService.ResolveChannelMappingAndRestrict(wsAttemptCtx, apiKey.GroupID, model)
+					if !h.gatewayService.ConfirmNativeAudio(mediaCtx, account, openAIChannelForwardModel(mapping, model), false) {
+						return service.NewOpenAIWSClientCloseError(coderws.StatusTryAgainLater, service.NativeAudioUnavailableMessage, nil)
+					}
 				}
 				return nil
 			},
@@ -3906,6 +3959,10 @@ func (h *OpenAIGatewayHandler) ResponsesWebSocket(c *gin.Context) {
 			var failoverErr *service.UpstreamFailoverError
 			if errors.As(err, &failoverErr) {
 				retryPayload, retryCurrentTurn := service.OpenAIWSCurrentTurnRetryPayload(err)
+				if _, audioRetry := h.gatewayService.WithNativeAudioRouting(ctx, apiKey.GroupID, requestPlatform, retryPayload, false); audioOnConnection.Load() || audioRetry {
+					closeOpenAIWSFailoverExhausted(c, wsConn, failoverErr)
+					return
+				}
 				nextAttemptMessage, retrySafe := openAIWSNextAttemptMessage(wsAttemptMessage, retryPayload, retryCurrentTurn)
 				if !retrySafe {
 					closeOpenAIWSFailoverExhausted(c, wsConn, failoverErr)

@@ -1877,6 +1877,9 @@ func (s *defaultOpenAIAccountScheduler) isAccountRequestCompatibleReason(ctx con
 			return false, "video_read_spark_unsupported"
 		}
 	}
+	if !NativeAudioAccountAllowed(ctx, account, req.RequestedModel, req.RequireCompact) {
+		return false, "native_audio_unavailable"
+	}
 	if vetoed, reason := openAIImageSizeVetoReason(ctx, account); vetoed {
 		return false, reason
 	}

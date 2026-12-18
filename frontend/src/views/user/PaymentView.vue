@@ -5,6 +5,29 @@
         <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary-500 border-t-transparent"></div>
       </div>
       <template v-else>
+        <!-- Quick redeem shortcut -->
+        <div
+          v-if="paymentPhase === 'select'"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-200/70 bg-primary-50 px-4 py-3 dark:border-primary-900/60 dark:bg-primary-950/30"
+        >
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-primary-600 shadow-sm dark:bg-dark-800 dark:text-primary-400">
+              <Icon name="gift" size="md" />
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">{{ t('payment.quickRedeem.title') }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('payment.quickRedeem.description') }}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-secondary shrink-0"
+            data-testid="quick-redeem-action"
+            @click="router.push('/redeem')"
+          >
+            {{ t('payment.quickRedeem.action') }}
+          </button>
+        </div>
         <!-- Tab Switcher (hide during payment and subscription confirm) -->
         <div v-if="tabs.length > 1 && paymentPhase === 'select' && !selectedPlan" class="flex space-x-1 rounded-xl bg-gray-100 p-1 dark:bg-dark-800">
           <button v-for="tab in tabs" :key="tab.key"
@@ -239,6 +262,53 @@
               </div>
             </template>
           </template>
+          <!-- External card-key purchase Tab -->
+          <template v-else-if="activeTab === 'external'">
+            <div class="space-y-4">
+              <div v-if="externalChannels.length === 0" class="card py-16 text-center">
+                <p class="text-gray-500 dark:text-gray-400">{{ t('payment.external.noProducts') }}</p>
+              </div>
+              <template v-else>
+                <div v-for="(channel, channelIndex) in externalChannels" :key="channelIndex" class="card p-5">
+                  <div class="flex items-start gap-3">
+                    <img v-if="channel.icon_url" :src="channel.icon_url" alt="" class="h-10 w-10 shrink-0 rounded-xl object-contain" />
+                    <div v-else class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 dark:bg-primary-900/30 dark:text-primary-300">
+                      <Icon name="gift" size="md" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ channel.name }}</h3>
+                      <p v-if="channel.instructions" class="mt-1 whitespace-pre-line text-sm leading-relaxed text-gray-500 dark:text-gray-400">{{ channel.instructions }}</p>
+                    </div>
+                  </div>
+                  <div v-if="channel.products.length === 0" class="mt-4 rounded-xl border border-dashed border-gray-200 p-4 text-center text-sm text-gray-500 dark:border-dark-600 dark:text-gray-400">
+                    {{ t('payment.external.noProducts') }}
+                  </div>
+                  <div v-else class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div v-for="(product, productIndex) in channel.products" :key="productIndex" class="flex flex-col rounded-xl border border-gray-200 p-4 dark:border-dark-600">
+                      <div class="flex-1">
+                        <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ product.name }}</p>
+                        <p v-if="product.price_label" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ t('payment.external.price') }}: {{ product.price_label }}</p>
+                        <p class="mt-2 text-lg font-bold text-gray-900 dark:text-white">{{ formatPaymentAmount(product.credit_amount, 'CNY') }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('payment.external.credit') }}</p>
+                      </div>
+                      <button type="button" class="btn btn-primary mt-4 w-full" @click="openExternalPurchase(product.purchase_url)">
+                        {{ t('payment.external.buy') }}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4 dark:border-dark-700">
+                    <button type="button" class="btn btn-secondary" @click="router.push('/redeem')">{{ t('payment.external.goRedeem') }}</button>
+                    <a v-if="channel.order_query_url" :href="channel.order_query_url" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-primary-600 hover:underline dark:text-primary-400">
+                      {{ t('payment.external.orderQuery') }}
+                    </a>
+                  </div>
+                </div>
+                <div class="card p-4 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+                  {{ t('payment.external.afterPurchase') }}
+                </div>
+              </template>
+            </div>
+          </template>
         </template>
         <div v-if="(checkout.help_text || checkout.help_image_url) && paymentPhase === 'select' && !selectedPlan" class="card p-4">
           <div class="flex flex-col items-center gap-3">
@@ -294,7 +364,7 @@ import { paymentAPI } from '@/api/payment'
 import { extractApiErrorMessage, extractI18nErrorMessage } from '@/utils/apiError'
 import { isMobileDevice } from '@/utils/device'
 import { hasPeakRate, formatPeakRateWindow, serverTimezoneLabel, type PeakRateFields } from '@/utils/peak-rate'
-import type { SubscriptionPlan, CheckoutInfoResponse, CreateOrderResult, OrderType } from '@/types/payment'
+import type { SubscriptionPlan, CheckoutInfoResponse, CreateOrderResult, ExternalRechargeChannel, OrderType } from '@/types/payment'
 import { formatBalanceRechargeMultiplier, formatRechargeBonusNumber, normalizeRechargeBonusMode, normalizeRechargeBonusTiers, quoteRechargeBonus } from '@/utils/rechargeBonus'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import AmountInput from '@/components/payment/AmountInput.vue'
@@ -350,7 +420,7 @@ const loading = ref(true)
 const submitting = ref(false)
 const errorMessage = ref('')
 const errorHintMessage = ref('')
-const activeTab = ref<'recharge' | 'subscription'>('recharge')
+const activeTab = ref<'recharge' | 'subscription' | 'external'>('recharge')
 const amount = ref<number | null>(null)
 const selectedMethod = ref('')
 const selectedPlan = ref<SubscriptionPlan | null>(null)
@@ -533,6 +603,7 @@ const checkout = ref<CheckoutInfoResponse>({
   plans: [], balance_disabled: false, balance_recharge_multiplier: 1, subscription_usd_to_cny_rate: 0, recharge_fee_rate: 0, help_text: '', help_image_url: '', stripe_publishable_key: '',
   recharge_bonus_tiers: [], recharge_bonus_mode: 'bonus', recharge_bonus_notice: '',
 })
+const externalChannels = ref<ExternalRechargeChannel[]>([])
 
 const renderedHelpText = computed(() => DOMPurify.sanitize(
   marked.parse(checkout.value.help_text || '', { async: false, gfm: true, breaks: false }),
@@ -549,9 +620,19 @@ const renderedBonusNotice = computed(() => {
 // 不再渲染「订阅」tab，只剩单个 tab 时顶部切换器也随之隐藏。
 const subscriptionEnabled = computed(() => resolveFeatureFlag(appStore.cachedPublicSettings, FeatureFlags.subscription))
 
+const visibleMethods = computed(() => getVisibleMethods(checkout.value.methods))
+const enabledMethods = computed(() => Object.keys(visibleMethods.value))
+const hasDirectRecharge = computed(() => enabledMethods.value.length > 0)
+
 const tabs = computed(() => {
-  const result: { key: 'recharge' | 'subscription'; label: string }[] = []
-  if (!checkout.value.balance_disabled) result.push({ key: 'recharge', label: t('payment.tabTopUp') })
+  const result: { key: 'recharge' | 'subscription' | 'external'; label: string }[] = []
+  const hasExternal = externalChannels.value.length > 0
+  if (hasExternal) result.push({ key: 'external', label: t('payment.tabExternal') })
+  // When external card-key purchase is configured, keep the direct top-up tab
+  // only if at least one direct payment method is currently available.
+  if (!checkout.value.balance_disabled && (!hasExternal || hasDirectRecharge.value)) {
+    result.push({ key: 'recharge', label: t('payment.tabTopUp') })
+  }
   if (subscriptionEnabled.value) result.push({ key: 'subscription', label: t('payment.tabSubscribe') })
   return result
 })
@@ -564,9 +645,6 @@ watch(tabs, (available) => {
   activeTab.value = available[0]?.key ?? 'recharge'
   if (leavingSubscription) selectedPlan.value = null
 })
-
-const visibleMethods = computed(() => getVisibleMethods(checkout.value.methods))
-const enabledMethods = computed(() => Object.keys(visibleMethods.value))
 const validAmount = computed(() => amount.value ?? 0)
 const balanceRechargeMultiplier = computed(() => {
   const multiplier = checkout.value.balance_recharge_multiplier
@@ -1162,10 +1240,33 @@ async function resumeWechatPaymentFromQuery() {
   }
 }
 
+function openExternalPurchase(url: string) {
+  if (!url) {
+    appStore.showError(t('payment.external.openFailed'))
+    return
+  }
+  try {
+    const parsed = new URL(url, window.location.origin)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error('unsupported protocol')
+    }
+    window.open(parsed.toString(), '_blank', 'noopener,noreferrer')
+  } catch {
+    appStore.showError(t('payment.external.openFailed'))
+  }
+}
+
 onMounted(async () => {
   try {
-    const res = await paymentAPI.getCheckoutInfo()
-    checkout.value = res.data
+    const [checkoutRes, externalRes] = await Promise.all([
+      paymentAPI.getCheckoutInfo(),
+      paymentAPI.getExternalChannels().catch(() => null),
+    ])
+    checkout.value = checkoutRes.data
+    externalChannels.value = externalRes?.data ?? []
+    // External card-key purchase is the preferred entry when configured;
+    // fall back to the first available tab otherwise.
+    activeTab.value = tabs.value[0]?.key ?? 'recharge'
     if (enabledMethods.value.length) {
       const order: readonly string[] = METHOD_ORDER
       const sorted = [...enabledMethods.value].sort((a, b) => {

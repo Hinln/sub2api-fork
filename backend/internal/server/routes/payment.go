@@ -45,6 +45,7 @@ func RegisterPaymentRoutes(
 	{
 		authenticated.GET("/config", paymentHandler.GetPaymentConfig)
 		authenticated.GET("/checkout-info", paymentHandler.GetCheckoutInfo)
+		authenticated.GET("/external-channels", paymentHandler.GetExternalRechargeChannels)
 		authenticated.GET("/plans", paymentHandler.GetPlans)
 		authenticated.GET("/limits", paymentHandler.GetLimits)
 
@@ -101,6 +102,10 @@ func RegisterPaymentRoutes(
 		// Config
 		adminGroup.GET("/config", adminPaymentHandler.GetConfig)
 		adminGroup.PUT("/config", adminPaymentHandler.UpdateConfig)
+
+		// External card-key purchase channels (for example 链动小铺).
+		adminGroup.GET("/external-channels", adminPaymentHandler.GetExternalRechargeChannels)
+		adminGroup.PUT("/external-channels", adminPaymentHandler.UpdateExternalRechargeChannels)
 
 		// Orders
 		adminOrders := adminGroup.Group("/orders")

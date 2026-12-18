@@ -737,6 +737,18 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/admin/orders/external-channels',
+    name: 'AdminExternalChannels',
+    component: () => import('@/views/admin/orders/AdminExternalChannelsView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'External Purchase Channels',
+      titleKey: 'nav.externalPurchaseChannels',
+      requiresPayment: true
+    }
+  },
+  {
     path: '/admin/orders/plans',
     name: 'AdminPaymentPlans',
     component: () => import('@/views/admin/orders/AdminPaymentPlansView.vue'),

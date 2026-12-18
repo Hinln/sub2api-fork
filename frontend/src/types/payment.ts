@@ -31,6 +31,25 @@ export interface RechargeBonusTier {
   bonus_percent: number
 }
 
+export interface ExternalRechargeProduct {
+  name: string
+  price_label: string
+  credit_amount: number
+  purchase_url: string
+  enabled: boolean
+  sort_order: number
+}
+
+export interface ExternalRechargeChannel {
+  name: string
+  enabled: boolean
+  icon_url?: string
+  instructions?: string
+  order_query_url?: string
+  sort_order: number
+  products: ExternalRechargeProduct[]
+}
+
 export interface PaymentConfig {
   payment_enabled: boolean
   min_amount: number
@@ -262,6 +281,8 @@ export interface DashboardStats {
   total_amount: CurrencyAmounts
   today_count: number
   total_count: number
+  redeem_amount?: CurrencyAmounts
+  redeem_count?: number
   avg_amount: CurrencyAmounts
   daily_series: DailyPaymentStats[]
   payment_methods: PaymentMethodStats[]

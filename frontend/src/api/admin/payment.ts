@@ -8,6 +8,7 @@ import type {
   DashboardStats,
   PaymentOrder,
   PaymentChannel,
+  ExternalRechargeChannel,
   SubscriptionPlan,
   ProviderInstance
 } from '@/types/payment'
@@ -72,6 +73,18 @@ export const adminPaymentAPI = {
   /** Update payment configuration */
   updateConfig(data: UpdatePaymentConfigRequest) {
     return apiClient.put('/admin/payment/config', data)
+  },
+
+  // ==================== External purchase channels ====================
+
+  /** Get all configured external card-key purchase channels */
+  getExternalChannels() {
+    return apiClient.get<ExternalRechargeChannel[]>('/admin/payment/external-channels')
+  },
+
+  /** Replace the external card-key purchase channel configuration */
+  updateExternalChannels(channels: ExternalRechargeChannel[]) {
+    return apiClient.put<ExternalRechargeChannel[]>('/admin/payment/external-channels', { channels })
   },
 
   // ==================== Dashboard ====================

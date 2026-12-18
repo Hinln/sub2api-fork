@@ -149,6 +149,8 @@ type DashboardStats struct {
 	TotalAmount   CurrencyAmounts `json:"total_amount"`
 	TodayCount    int             `json:"today_count"`
 	TotalCount    int             `json:"total_count"`
+	RedeemAmount  CurrencyAmounts `json:"redeem_amount"`
+	RedeemCount   int             `json:"redeem_count"`
 	AvgAmount     CurrencyAmounts `json:"avg_amount"`
 	PendingOrders int             `json:"pending_orders"`
 

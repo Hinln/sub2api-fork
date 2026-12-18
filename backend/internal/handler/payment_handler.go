@@ -41,6 +41,17 @@ func (h *PaymentHandler) GetPaymentConfig(c *gin.Context) {
 	response.Success(c, cfg)
 }
 
+// GetExternalRechargeChannels returns enabled external card-key purchase channels.
+// GET /api/v1/payment/external-channels
+func (h *PaymentHandler) GetExternalRechargeChannels(c *gin.Context) {
+	channels, err := h.configService.GetEnabledExternalRechargeChannels(c.Request.Context())
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	response.Success(c, channels)
+}
+
 // GetPlans returns subscription plans available for sale.
 // GET /api/v1/payment/plans
 func (h *PaymentHandler) GetPlans(c *gin.Context) {

@@ -32,6 +32,12 @@
           <p class="text-xs text-gray-500 dark:text-gray-400">
             {{ stats.total_count }} {{ t('payment.admin.orders') }}
           </p>
+          <p v-if="stats.redeem_count" class="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            {{ t('payment.admin.redeemIncomeIncluded', { count: stats.redeem_count }) }}
+            <span v-for="[currency, amount] in sortedAmounts(stats.redeem_amount || {})" :key="currency" class="ml-1">
+              {{ formatMoney(currency, amount) }}
+            </span>
+          </p>
         </div>
       </div>
     </div>

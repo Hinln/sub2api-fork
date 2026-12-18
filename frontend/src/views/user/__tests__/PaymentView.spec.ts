@@ -24,6 +24,7 @@ const showError = vi.hoisted(() => vi.fn())
 const showInfo = vi.hoisted(() => vi.fn())
 const showWarning = vi.hoisted(() => vi.fn())
 const getCheckoutInfo = vi.hoisted(() => vi.fn())
+const getExternalChannels = vi.hoisted(() => vi.fn().mockResolvedValue({ data: [] }))
 const bridgeInvoke = vi.hoisted(() => vi.fn())
 const translate = vi.hoisted(() => vi.fn((key: string) => key))
 // Public settings live in a reactive holder so tests can flip feature flags after mount
@@ -99,6 +100,7 @@ vi.mock('@/stores', async () => {
 vi.mock('@/api/payment', () => ({
   paymentAPI: {
     getCheckoutInfo,
+    getExternalChannels,
   },
 }))
 
@@ -884,6 +886,143 @@ describe('PaymentView subscription feature flag', () => {
     expect(wrapper.text()).not.toContain('payment.billingUnavailable')
     expect(wrapper.text()).not.toContain('payment.rechargeAccount')
     expect(wrapper.findAllComponents(SubscriptionPlanCard).length).toBeGreaterThan(0)
+    wrapper.unmount()
+  })
+})
+
+describe('PaymentView external purchase channels', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    getExternalChannels.mockReset().mockResolvedValue({ data: [] })
+  })
+
+  it('shows configured products and opens the purchase link in a new window', async () => {
+    routeState.path = '/purchase'
+    routeState.query = {}
+    getCheckoutInfo.mockReset().mockResolvedValue(checkoutInfoFixture())
+    getExternalChannels.mockResolvedValue({
+      data: [
+        {
+          name: '链动小铺',
+          enabled: true,
+          instructions: '购买后复制卡密',
+          order_query_url: 'https://www.ldxp.cn/order',
+          sort_order: 0,
+          products: [
+            {
+              name: '余额卡 ¥50',
+              price_label: '¥50',
+              credit_amount: 50,
+              purchase_url: 'https://wzyp.cn/item/abc',
+              enabled: true,
+              sort_order: 0,
+            },
+          ],
+        },
+      ],
+    })
+    const openMock = vi.fn()
+    vi.stubGlobal('open', openMock)
+
+    const wrapper = shallowMount(PaymentView, {
+      global: {
+        stubs: {
+          AppLayout: { template: '<div><slot /></div>' },
+          Teleport: true,
+          Transition: false,
+        },
+      },
+    })
+    await flushPromises()
+
+    const externalTab = wrapper.findAll('button').find(button => button.text() === 'payment.tabExternal')
+    expect(externalTab).toBeTruthy()
+    const tabLabels = wrapper.findAll('button')
+      .map(button => button.text())
+      .filter(label => label === 'payment.tabExternal' || label === 'payment.tabTopUp')
+    expect(tabLabels.indexOf('payment.tabExternal')).toBeGreaterThanOrEqual(0)
+    expect(tabLabels.indexOf('payment.tabExternal')).toBeLessThan(tabLabels.indexOf('payment.tabTopUp'))
+
+    // External purchase is the default tab when configured, even while direct
+    // payment methods are available.
+    expect(wrapper.text()).toContain('链动小铺')
+    expect(wrapper.text()).toContain('余额卡 ¥50')
+
+    const buyButton = wrapper.findAll('button').find(button => button.text() === 'payment.external.buy')
+    expect(buyButton).toBeTruthy()
+    await buyButton!.trigger('click')
+
+    expect(openMock).toHaveBeenCalledWith('https://wzyp.cn/item/abc', '_blank', 'noopener,noreferrer')
+    wrapper.unmount()
+  })
+
+  it('shows external purchase by default and hides the direct top-up tab when no direct method is available', async () => {
+    routeState.path = '/purchase'
+    routeState.query = {}
+    getCheckoutInfo.mockReset().mockResolvedValue(checkoutInfoFixture({ methods: {} }))
+    getExternalChannels.mockResolvedValue({
+      data: [
+        {
+          name: '链动小铺',
+          enabled: true,
+          instructions: '购买后复制卡密',
+          sort_order: 0,
+          products: [
+            {
+              name: '余额卡 ¥50',
+              price_label: '¥50',
+              credit_amount: 50,
+              purchase_url: 'https://wzyp.cn/item/abc',
+              enabled: true,
+              sort_order: 0,
+            },
+          ],
+        },
+      ],
+    })
+
+    const wrapper = shallowMount(PaymentView, {
+      global: {
+        stubs: {
+          AppLayout: { template: '<div><slot /></div>' },
+          Teleport: true,
+          Transition: false,
+        },
+      },
+    })
+    await flushPromises()
+
+    const labels = wrapper.findAll('button').map(button => button.text())
+    expect(labels).toContain('payment.tabExternal')
+    expect(labels).not.toContain('payment.tabTopUp')
+    expect(wrapper.text()).toContain('链动小铺')
+    expect(wrapper.text()).toContain('余额卡 ¥50')
+    expect(wrapper.text()).not.toContain('payment.notAvailable')
+    expect(wrapper.find('[data-testid="quick-redeem-action"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('navigates to the redeem page from the quick redeem shortcut', async () => {
+    routeState.path = '/purchase'
+    routeState.query = {}
+    routerPush.mockClear()
+    getCheckoutInfo.mockReset().mockResolvedValue(checkoutInfoFixture())
+
+    const wrapper = shallowMount(PaymentView, {
+      global: {
+        stubs: {
+          AppLayout: { template: '<div><slot /></div>' },
+          Teleport: true,
+          Transition: false,
+        },
+      },
+    })
+    await flushPromises()
+
+    const quickRedeem = wrapper.find('[data-testid="quick-redeem-action"]')
+    expect(quickRedeem.exists()).toBe(true)
+    await quickRedeem.trigger('click')
+    expect(routerPush).toHaveBeenCalledWith('/redeem')
     wrapper.unmount()
   })
 })

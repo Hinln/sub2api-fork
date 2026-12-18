@@ -6,6 +6,7 @@
 import { apiClient } from './client'
 import type {
   PaymentConfig,
+  ExternalRechargeChannel,
   SubscriptionPlan,
   MethodLimitsResponse,
   CheckoutInfoResponse,
@@ -27,6 +28,11 @@ export const paymentAPI = {
   /** Get payment configuration (enabled types, limits, etc.) */
   getConfig() {
     return apiClient.get<PaymentConfig>('/payment/config')
+  },
+
+  /** Get enabled external card-key purchase channels */
+  getExternalChannels() {
+    return apiClient.get<ExternalRechargeChannel[]>('/payment/external-channels')
   },
 
   /** Get available subscription plans */

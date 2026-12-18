@@ -503,3 +503,38 @@ func (h *PaymentHandler) UpdateConfig(c *gin.Context) {
 	}
 	response.Success(c, gin.H{"message": "updated"})
 }
+
+// GetExternalRechargeChannels returns all configured external purchase channels.
+// GET /api/v1/admin/payment/external-channels
+func (h *PaymentHandler) GetExternalRechargeChannels(c *gin.Context) {
+	channels, err := h.configService.GetExternalRechargeChannels(c.Request.Context())
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	response.Success(c, channels)
+}
+
+type updateExternalRechargeChannelsRequest struct {
+	Channels []service.ExternalRechargeChannel `json:"channels"`
+}
+
+// UpdateExternalRechargeChannels replaces the external purchase channel configuration.
+// PUT /api/v1/admin/payment/external-channels
+func (h *PaymentHandler) UpdateExternalRechargeChannels(c *gin.Context) {
+	var req updateExternalRechargeChannelsRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Invalid request: "+err.Error())
+		return
+	}
+	if req.Channels == nil {
+		response.BadRequest(c, "channels is required")
+		return
+	}
+	channels, err := h.configService.UpdateExternalRechargeChannels(c.Request.Context(), req.Channels)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	response.Success(c, channels)
+}
